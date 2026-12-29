@@ -1,0 +1,92 @@
+LifeSync master development prompt
+Built from the nine UI screens. Copy everything below into your coding tool, along with the UI zip.
+Role and goal
+You are a senior full-stack developer. Turn the attached static UI (one code.html and screen.png per screen) into a working web app called LifeSync, a student life manager that shows what is urgent within five seconds. Each student has a private workspace. It should also feel joyful and encouraging, so students want to come back.
+How to work
+• Read every screen and its code before writing anything.
+• Build complete, working features: no placeholders, dead buttons or “to do” comments.
+• Follow the build order, and test each step before starting the next.
+• If something here conflicts with a screenshot, follow this prompt and say so. If something important is unclear, ask.
+Tech stack
+• Backend: Python, Flask, SQLite, session-based login.
+• Frontend: Jinja templates made from the provided HTML, Tailwind (CDN) and vanilla JavaScript.
+• Charts: Chart.js 4.4.1. Icons: Lucide, pinned to a fixed version instead of @latest.
+Design rules
+• Match the screenshots. Reuse the existing Tailwind config, colours (primary #6C59C4, background #F8F7FC), radii and spacing.
+• Fonts: Plus Jakarta Sans for headings, Inter for body text, JetBrains Mono for timers and times.
+• Move the sidebar, top bar, mobile bottom navigation and dialogs into shared templates.
+• Keep it responsive, keyboard accessible, and respect reduced motion.
+• Replace the static links and all sample data with real routes and database data. Remove the demo link “Clear error state” on the login page.
+Screens
+1.  Register: full name, college email, password (at least 8 characters with a number), confirm password, inline errors. On success, show the celebration screen (see Signature features).
+2.  Login: email and password, an error banner for wrong details, logout.
+3.  Dashboard: greeting and summary line, cards for Total, Completed, Pending and Overdue, top 3 upcoming deadlines, today’s schedu le, weekly completion bar chart, goal progress, Add deadline button.
+4.  Deadline Radar: counts for Overdue, Critical, Upcoming and Safe that act as filters, a “Do this next” card, a four-column urgency timeline, and a list filtered by category, priority and status. Support add, edit, delete with confirmation, status change and mark completed, with toast messages and an empty state.
+5.  Daily Planner: previous, next and date picker, activities in time order, completion checkbox, “Happening now” highlight, add, edit and delete.
+6.  Goal Tracker: academic and personal goals with milestones and target dates; add, edit, delete, add milestone, tick milestone, mark completed, and a completed goals section.
+7.  Progress: summary cards, weekly completion line chart, category doughnut chart, completed against pending/overdue by priority.
+8.  Reminders: upcoming and triggered reminders, unread count, mark read, mark all read, delete, and a form with title, optional linked deadline and date-time.
+9.  Settings: display name (email is read only), enable browser notifications, default reminder lead time, change password, log out.
+10.  Piggy Bank and Store (new, no mockup): coin balance, coin history, and a store with Snacks, Books and Toys tabs. Match the existing design. Open it from the sidebar and from a coin counter in the top bar.
+Database
+Table	Main fields
+users	name, email (unique), password_hash, course, semester, reminder_lead_minutes
+deadlines	user_id, title, description, course_code, category, priority, due_at, status, completed_at
+activities	user_id, title, description, date, start_time, end_time, category, is_done
+goals	user_id, title, type, target_date, status, completed_at
+milestones	goal_id, title, is_done
+reminders	user_id, deadline_id (optional), title, remind_at, is_read
+coin_transactions	user_id, amount, reason, earned_date, created_at
+store_items	name, category, price_coins, image, description
+purchases	user_id, item_id, price_paid, purchased_at
+The UI shows course codes, course and semester but has no inputs for them, so add a course code field to the deadline form, and course and semester to Settings.
+Business rules
+• Allowed values: categories are Assignment, Exam, Project, Other; priorities High, Medium, Low; statuses Pending, In Progress, Completed. Activity categories are Academic, Personal, Health, Other.
+• Urgency (open items only, computed from the current time): Overdue is past due; Critical is due within 24 hours; Upcoming is due within 7 days; Safe is later than that.
+• Do this next: among open items that are not overdue, pick the earliest urgency group, then highest priority, then earliest due time. Overdue items stay highlighted at the top of the list.
+• Counts: Total = Completed + Pending + Overdue, where Pending means open and not overdue.
+• Semester progress: on track = Completed + Upcoming + Safe, divided by Total.
+• Goal progress: finished milestones divided by all milestones; 0% if there are none. Overall goal completion is the average across active goals.
+• Weeks run Monday to Sunday.
+• Planner: end time must be after start time.
+• Reminders: creating a deadline without a custom reminder uses the default lead time. While the app is open, check for due reminders every 30 to 60 seconds, then show an in-app toast and a browser notification if allowed. Deleting a deadline deletes its reminders.
+• Search: the top bar searches what belongs to the current page; on Dashboard and Progress it searches deadlines and goals.
+Security
+Hash passwords, require login on every page except Login and Register, add CSRF protection, use parameterised queries, validate on the server, and check that every record belongs to the logged-in user. Require the current password to change it.
+Build order
+1.  Project setup, database and authentication.
+2.  Shared layout.
+3.  Deadline Radar.
+4.  Daily Planner and Goal Tracker.
+5.  Dashboard and Progress.
+6.  Reminders and Settings.
+7.  Celebration screen, progress star, piggy bank and store.
+After each step, say what was built and how to test it.
+Done when
+• Every screen and button works with saved data, and two users never see each other’s records.
+• Counts, timers and charts agree with each other across pages.
+• There is a seed script with demo data dated relative to today, and a README with setup steps.
+• Confetti, both star moods and their popups work, including with reduced motion turned on.
+• A full day earns exactly one coin, and a purchase can never make the balance negative.
+Signature features
+These three make LifeSync special, so build them with care. The tone is always positive, playful and kind.
+1. Registration celebration
+Right after sign-up, throw confetti across the screen (canvas-confetti, pinned version) and show a congratulations card with the student’s first name, one random compliment and a Start my journey button that opens the Dashboard. Show it once per account. Write at least 10 compliments that make the student smile and blush, such as:
+• “Congratulations, {name}! You just made this place brighter.”
+• “Look at you, getting your life together so beautifully. We’re impressed!”
+• “Future you is already blushing with pride. Welcome, {name}!”
+• “Smart, ambitious and here early? You’re a delight.”
+2. The progress star
+A cute animated star (SVG and CSS) with a face, shown on the Progress page and on each goal card.
+• Completed: the star is bright, shines and glows, and smiles widely. A goal is completed at 100%. The Progress page star is happy when all of today’s activities are done and nothing is overdue.
+• Not completed: the star is dim and looks sad. On the Progress page, a popup says “Complete this so I can smile!”
+• Rotate other messages, such as “One small step and I’ll start glowing”, “I saved my biggest smile for you” and “You’re closer than you think!”
+• Show the popup at most once a day, make it easy to close, and never shame or scold.
+3. Piggy bank and store
+• A student earns 1 coin per day when all of that day’s planner activities are ticked. The day needs at least 3 activities, and only today’s can earn.
+• Show an animated piggy bank, with a coin dropping in when one is earned.
+• Students can browse the store from day one. Buying opens 30 days after registration, with a countdown until then.
+• Seed Snacks, Books and Toys with at least 6 items each, priced from 5 to 30 coins.
+• Items are virtual rewards kept in a “My collection” page. There is no real money, payment or delivery.
+• Confirm before buying, deduct coins on the server, and show “You need X more coins” when the balance is short.
+Testing the features: store created_at and welcomed_at for each user, so the store opening date and one-time celebration work. Seed a demo account older than 30 days with 30 coins, so the store can be shown without waiting a month.

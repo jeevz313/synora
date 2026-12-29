@@ -1,0 +1,231 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reminders Panel — LifeSync</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#F8F7FC',
+        'surface': '#FFFFFF',
+        'surface-container': '#F1EFF9',
+        'surface-hover': '#F6F4FC',
+        'primary': '#6C59C4',
+        'on-primary': '#FFFFFF',
+        'primary-accent': '#8875D9',
+        'primary-container': '#F4EEFF',
+        'on-primary-container': '#4A3596',
+        'secondary': '#C5B8F0',
+        'on-secondary': '#29263A',
+        'on-surface': '#29263A',
+        'on-surface-variant': '#6B687D',
+        'muted': '#89869B',
+        'outline': '#D8D4EA',
+        'outline-variant': '#EAE7F5',
+        'success': '#69B58B',
+        'on-success': '#002112',
+        'success-container': '#ECF8F1',
+        'on-success-container': '#005233',
+        'warning': '#F2B96F',
+        'on-warning': '#2A1800',
+        'warning-container': '#FFF5E8',
+        'on-warning-container': '#643F00',
+        'danger': '#E87979',
+        'on-danger': '#410007',
+        'danger-strong': '#C83E3E',
+        'on-danger-strong': '#FFFFFF',
+        'danger-container': '#FFEDEB',
+        'on-danger-container': '#7F292C',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <aside class="hidden lg:flex lg:w-64 lg:shrink-0 bg-surface border-r border-outline-variant p-5 flex-col justify-between min-h-[1024px] sticky top-0 h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen|||h-[1024px]===h-screen">
+      <div class="flex flex-col gap-6">
+        <div class="flex items-center gap-2.5 px-2">
+          <div class="w-9 h-9 rounded-md bg-primary text-on-primary flex items-center justify-center"><i data-lucide="radar" class="w-5 h-5"></i></div>
+          <span class="font-headline text-headline-md text-on-surface">LifeSync</span>
+        </div>
+        <nav aria-label="Main navigation" class="flex flex-col gap-1">
+          <a href="../dashboard/Dashboard.html" class="flex items-center gap-3 min-h-[44px] px-3 py-2 rounded-md text-on-surface-variant hover:bg-surface-hover"><i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i><span class="text-label-lg">Dashboard</span></a>
+          <a href="../deadline-radar/DeadlineRadar.html" class="flex items-center justify-between gap-3 min-h-[44px] px-3 py-2 rounded-md text-on-surface-variant hover:bg-surface-hover"><span class="flex items-center gap-3"><i data-lucide="radar" class="w-4 h-4 shrink-0"></i><span class="text-label-lg">Deadline Radar</span></span><span class="px-2 py-0.5 rounded-full bg-danger-container text-on-danger-container text-label-sm">2</span></a>
+          <a href="../daily-planner/DailyPlanner.html" class="flex items-center gap-3 min-h-[44px] px-3 py-2 rounded-md text-on-surface-variant hover:bg-surface-hover"><i data-lucide="calendar-days" class="w-4 h-4 shrink-0"></i><span class="text-label-lg">Daily Planner</span></a>
+          <a href="../goal-tracker/GoalTracker.html" class="flex items-center gap-3 min-h-[44px] px-3 py-2 rounded-md text-on-surface-variant hover:bg-surface-hover"><i data-lucide="target" class="w-4 h-4 shrink-0"></i><span class="text-label-lg">Goal Tracker</span></a>
+          <a href="../progress/Progress.html" class="flex items-center gap-3 min-h-[44px] px-3 py-2 rounded-md text-on-surface-variant hover:bg-surface-hover"><i data-lucide="bar-chart-3" class="w-4 h-4 shrink-0"></i><span class="text-label-lg">Progress</span></a>
+          <a href="../settings/Settings.html" class="flex items-center gap-3 min-h-[44px] px-3 py-2 rounded-md text-on-surface-variant hover:bg-surface-hover"><i data-lucide="settings" class="w-4 h-4 shrink-0"></i><span class="text-label-lg">Settings</span></a>
+        </nav>
+      </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="sticky top-0 z-30 h-16 bg-surface border-b border-outline-variant px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <a href="../dashboard/Dashboard.html" class="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-md text-label-md text-on-surface-variant hover:bg-surface-hover">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i> Back
+          </a>
+          <span class="font-headline text-title-md text-on-surface">Reminders</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container text-label-sm">3 unread</span>
+        </div>
+      </header>
+
+      <main class="flex-1 p-4 sm:p-6 lg:p-8 pb-24 md:pb-8 max-w-4xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Upcoming & Triggered Reminders (7 cols) -->
+        <section class="lg:col-span-7 bg-surface border border-outline-variant rounded-lg p-6 shadow-[0_2px_12px_-2px_rgba(41,38,58,0.05)] flex flex-col gap-4">
+          <div class="flex items-center justify-between">
+            <h1 class="font-headline text-headline-md text-on-surface">Upcoming &amp; triggered</h1>
+            <button type="button" class="text-label-md text-primary hover:underline">Mark all read</button>
+          </div>
+
+          <div class="flex flex-col gap-3">
+            <!-- Triggered Reminder -->
+            <article class="p-4 rounded-lg bg-primary-container/45 border border-primary-accent/40 flex items-start justify-between gap-3">
+              <div class="flex items-start gap-3">
+                <span class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0"><i data-lucide="bell-ring" class="w-4 h-4"></i></span>
+                <div>
+                  <span class="text-label-sm font-semibold text-on-primary-container">Triggered · 10 mins ago</span>
+                  <h2 class="font-title text-title-md text-on-surface">DBMS Normalization Lab due tonight</h2>
+                  <p class="text-body-md text-on-surface-variant">Linked to CS302 Assignment · Due 11:59 PM</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" aria-label="Mark as read" class="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-md text-primary hover:bg-surface"><i data-lucide="check" class="w-4 h-4"></i></button>
+                <button type="button" aria-label="Delete reminder" class="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-md text-on-danger-container hover:bg-danger-container"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              </div>
+            </article>
+
+            <!-- Upcoming Reminder -->
+            <article class="p-4 rounded-lg bg-surface border border-outline-variant flex items-start justify-between gap-3">
+              <div class="flex items-start gap-3">
+                <span class="w-9 h-9 rounded-full bg-warning-container text-on-warning-container flex items-center justify-center shrink-0"><i data-lucide="clock" class="w-4 h-4"></i></span>
+                <div>
+                  <span class="text-label-sm text-on-surface-variant">Scheduled · Today, 7:00 PM</span>
+                  <h2 class="font-title text-title-md text-on-surface">Start OS Deadlock Practice Set</h2>
+                  <p class="text-body-md text-on-surface-variant">Daily Planner reminder</p>
+                </div>
+              </div>
+              <button type="button" aria-label="Delete reminder" class="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-md text-on-danger-container hover:bg-danger-container shrink-0"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            </article>
+          </div>
+        </section>
+
+        <!-- Set New Reminder Form (5 cols) -->
+        <section class="lg:col-span-5 bg-surface border border-outline-variant rounded-lg p-6 shadow-[0_2px_12px_-2px_rgba(41,38,58,0.05)] flex flex-col gap-4">
+          <h2 class="font-headline text-headline-md text-on-surface">Set a reminder</h2>
+          <label class="flex flex-col gap-1.5">
+            <span class="text-label-md text-on-surface">Reminder title</span>
+            <input type="text" placeholder="e.g., Review OS Midterm notes" class="min-h-[44px] rounded-md border border-outline px-3.5 py-2 text-body-md">
+          </label>
+          <label class="flex flex-col gap-1.5">
+            <span class="text-label-md text-on-surface">Link to deadline (optional)</span>
+            <select class="min-h-[44px] rounded-md border border-outline px-3 py-2 text-body-md">
+              <option>DBMS Normalization Lab</option>
+              <option>Operating Systems Midterm</option>
+              <option>AI Mini-Project Proposal</option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-1.5">
+            <span class="text-label-md text-on-surface">Remind at</span>
+            <input type="datetime-local" value="2026-12-24T19:00" class="min-h-[44px] rounded-md border border-outline px-3 py-2 text-body-md">
+          </label>
+          <button type="button" class="mt-2 min-h-[44px] w-full px-5 py-2.5 rounded-md bg-primary text-on-primary text-label-lg hover:bg-on-primary-container">Schedule reminder</button>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- In-App Alert Toast -->
+  <div role="status" aria-live="polite" class="fixed bottom-20 md:bottom-6 right-6 z-50 flex items-center gap-3 p-4 rounded-lg bg-surface border border-primary-accent/50 shadow-[0_8px_24px_-4px_rgba(41,38,58,0.14)] max-w-sm">
+    <span class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center shrink-0"><i data-lucide="bell-ring" class="w-4 h-4"></i></span>
+    <div>
+      <p class="text-label-md font-semibold text-on-surface">In-app alert: DBMS Lab</p>
+      <p class="text-label-sm font-normal text-on-surface-variant">Due in 2 hours · 11:59 PM</p>
+    </div>
+  </div>
+
+  <nav aria-label="Mobile navigation" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-surface border-t border-outline-variant p-1.5 grid grid-cols-6 gap-1">
+    <a href="../dashboard/Dashboard.html" class="flex flex-col items-center justify-center min-h-[48px] py-1 rounded-md text-on-surface-variant"><i data-lucide="layout-dashboard" class="w-4 h-4"></i><span class="text-[10px] font-medium mt-0.5">Home</span></a>
+    <a href="../deadline-radar/DeadlineRadar.html" class="flex flex-col items-center justify-center min-h-[48px] py-1 rounded-md text-on-surface-variant"><i data-lucide="radar" class="w-4 h-4"></i><span class="text-[10px] font-medium mt-0.5">Radar</span></a>
+    <a href="../daily-planner/DailyPlanner.html" class="flex flex-col items-center justify-center min-h-[48px] py-1 rounded-md text-on-surface-variant"><i data-lucide="calendar-days" class="w-4 h-4"></i><span class="text-[10px] font-medium mt-0.5">Planner</span></a>
+    <a href="../goal-tracker/GoalTracker.html" class="flex flex-col items-center justify-center min-h-[48px] py-1 rounded-md text-on-surface-variant"><i data-lucide="target" class="w-4 h-4"></i><span class="text-[10px] font-medium mt-0.5">Goals</span></a>
+    <a href="../progress/Progress.html" class="flex flex-col items-center justify-center min-h-[48px] py-1 rounded-md text-on-surface-variant"><i data-lucide="bar-chart-3" class="w-4 h-4"></i><span class="text-[10px] font-medium mt-0.5">Progress</span></a>
+    <a href="../settings/Settings.html" class="flex flex-col items-center justify-center min-h-[48px] py-1 rounded-md text-on-surface-variant"><i data-lucide="settings" class="w-4 h-4"></i><span class="text-[10px] font-medium mt-0.5">Settings</span></a>
+  </nav>
+  <script>document.addEventListener('DOMContentLoaded', () => { if (window.lucide) lucide.createIcons(); });</script>
+
+
+</body></html>

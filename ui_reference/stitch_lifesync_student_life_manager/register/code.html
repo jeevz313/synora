@@ -1,0 +1,268 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register — LifeSync</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#F8F7FC',
+        'surface': '#FFFFFF',
+        'surface-container': '#F1EFF9',
+        'surface-hover': '#F6F4FC',
+        'primary': '#6C59C4',
+        'on-primary': '#FFFFFF',
+        'primary-accent': '#8875D9',
+        'primary-container': '#F4EEFF',
+        'on-primary-container': '#4A3596',
+        'secondary': '#C5B8F0',
+        'on-secondary': '#29263A',
+        'on-surface': '#29263A',
+        'on-surface-variant': '#6B687D',
+        'muted': '#89869B',
+        'outline': '#D8D4EA',
+        'outline-variant': '#EAE7F5',
+        'success': '#69B58B',
+        'on-success': '#002112',
+        'success-container': '#ECF8F1',
+        'on-success-container': '#005233',
+        'warning': '#F2B96F',
+        'on-warning': '#2A1800',
+        'warning-container': '#FFF5E8',
+        'on-warning-container': '#643F00',
+        'danger': '#E87979',
+        'on-danger': '#410007',
+        'danger-strong': '#C83E3E',
+        'on-danger-strong': '#FFFFFF',
+        'danger-container': '#FFEDEB',
+        'on-danger-container': '#7F292C',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Left Brand Panel (Desktop) -->
+    <aside class="hidden lg:flex lg:w-[44%] bg-surface border-r border-outline-variant p-12 flex-col justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-md bg-primary text-on-primary flex items-center justify-center">
+          <i data-lucide="radar" class="w-5 h-5" aria-hidden="true"></i>
+        </div>
+        <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">LifeSync</span>
+      </div>
+
+      <div class="max-w-md flex flex-col gap-6">
+        <span data-design-text-token="label-sm" class="inline-flex w-fit items-center gap-1.5 px-3 py-1 rounded-full bg-primary-container text-on-primary-container text-label-sm">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5" aria-hidden="true"></i>
+          Built for college students
+        </span>
+        <h1 data-design-text-token="display-lg" class="font-headline text-display-lg text-on-surface text-balance">
+          Know what is urgent within five seconds.
+        </h1>
+        <p data-design-text-token="body-lg" class="text-body-lg text-on-surface-variant text-pretty">
+          Bring assignments, exams, project submissions, daily schedules, and semester goals into one calm workspace powered by Deadline Radar.
+        </p>
+
+        <!-- Mini Preview Card -->
+        <div class="bg-background border border-outline-variant rounded-lg p-5 flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-3">
+            <span data-design-text-token="label-sm" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-danger-container text-on-danger-container text-label-sm">
+              <i data-lucide="alert-circle" class="w-3.5 h-3.5" aria-hidden="true"></i>
+              Critical
+            </span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-on-danger-container">14h 20m left</span>
+          </div>
+          <div>
+            <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface">DBMS Normalization Lab</p>
+            <p data-design-text-token="body-md" class="text-body-md text-on-surface-variant">CS302 · High priority · Due today 11:59 PM</p>
+          </div>
+        </div>
+      </div>
+
+      <p data-design-text-token="label-sm" class="text-label-sm font-normal text-on-surface-variant">
+        LifeSync Smart Student Life Manager · Private per-student workspace
+      </p>
+    </aside>
+
+    <!-- Right Form Area -->
+    <main class="flex-1 flex items-center justify-center p-6 sm:p-10">
+      <div class="w-full max-w-md bg-surface border border-outline-variant rounded-lg p-6 sm:p-8 shadow-[0_2px_12px_-2px_rgba(41,38,58,0.05),0_1px_3px_rgba(41,38,58,0.03)] flex flex-col gap-6">
+        <div class="flex items-center gap-2.5 lg:hidden">
+          <div class="w-9 h-9 rounded-md bg-primary text-on-primary flex items-center justify-center">
+            <i data-lucide="radar" class="w-4 h-4" aria-hidden="true"></i>
+          </div>
+          <span data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">LifeSync</span>
+        </div>
+
+        <header class="flex flex-col gap-1.5">
+          <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Create your account</h2>
+          <p data-design-text-token="body-md" class="text-body-md text-on-surface-variant">Start organizing your semester deadlines and daily plan.</p>
+        </header>
+
+        <form id="register-form" class="flex flex-col gap-4" novalidate>
+          <!-- Name -->
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
+            <span data-design-text-token="label-md" class="text-label-md text-on-surface">Full name</span>
+            <input id="reg-name" type="text" value="Jeevasri B." placeholder="Enter your full name" required class="min-h-[44px] w-full rounded-md border border-outline bg-surface px-3.5 py-2.5 text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary-accent focus:outline-none focus:ring-2 focus:ring-primary-container">
+            <span id="reg-name-error" hidden role="alert" data-design-text-token="label-sm" class="inline-flex items-center gap-1.5 text-label-sm font-medium text-on-danger-container">
+              <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0" aria-hidden="true"></i>
+              Please enter your full name.
+            </span>
+          </label>
+
+          <!-- Email -->
+          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-1.5">
+            <span data-design-text-token="label-md" class="text-label-md text-on-surface">College email</span>
+            <div class="relative flex items-center">
+              <span aria-hidden="true" class="absolute left-3.5 text-on-surface-variant pointer-events-none flex items-center">
+                <i data-lucide="mail" class="w-4 h-4"></i>
+              </span>
+              <input id="reg-email" type="email" value="jeevasri.b@college.edu" placeholder="you@college.edu" inputmode="email" required class="min-h-[44px] w-full rounded-md border border-outline bg-surface pl-10 pr-3.5 py-2.5 text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary-accent focus:outline-none focus:ring-2 focus:ring-primary-container">
+            </div>
+            <span id="reg-email-error" hidden role="alert" data-design-text-token="label-sm" class="inline-flex items-center gap-1.5 text-label-sm font-medium text-on-danger-container">
+              <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0" aria-hidden="true"></i>
+              Enter a valid email address.
+            </span>
+          </label>
+
+          <!-- Password -->
+          <label data-component-id="input-field-password" data-component-type="input-field" data-component-variant="password" class="flex flex-col gap-1.5">
+            <span data-design-text-token="label-md" class="text-label-md text-on-surface">Password</span>
+            <div class="relative flex items-center">
+              <span aria-hidden="true" class="absolute left-3.5 text-on-surface-variant pointer-events-none flex items-center">
+                <i data-lucide="lock" class="w-4 h-4"></i>
+              </span>
+              <input id="reg-password" type="password" value="StudySync2026!" placeholder="At least 8 characters" autocomplete="new-password" required class="min-h-[44px] w-full rounded-md border border-outline bg-surface pl-10 pr-3.5 py-2.5 text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary-accent focus:outline-none focus:ring-2 focus:ring-primary-container">
+            </div>
+            <span data-design-text-token="label-sm" class="text-label-sm font-normal text-on-surface-variant">Use at least 8 characters with a number.</span>
+          </label>
+
+          <!-- Confirm Password (with inline validation example) -->
+          <label data-component-id="input-field-error" data-component-type="input-field" data-component-variant="password" class="flex flex-col gap-1.5">
+            <span data-design-text-token="label-md" class="text-label-md text-on-surface">Confirm password</span>
+            <div class="relative flex items-center">
+              <span aria-hidden="true" class="absolute left-3.5 text-on-danger-container pointer-events-none flex items-center">
+                <i data-lucide="shield-alert" class="w-4 h-4"></i>
+              </span>
+              <input id="reg-confirm" type="password" value="StudySync202" aria-invalid="true" aria-describedby="reg-confirm-error" autocomplete="new-password" required class="min-h-[44px] w-full rounded-md border border-danger-strong bg-danger-container/30 pl-10 pr-3.5 py-2.5 text-body-md text-on-surface focus:border-danger-strong focus:outline-none focus:ring-2 focus:ring-danger-container">
+            </div>
+            <span id="reg-confirm-error" role="alert" data-design-text-token="label-sm" class="inline-flex items-center gap-1.5 text-label-sm font-medium text-on-danger-container">
+              <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0" aria-hidden="true"></i>
+              Passwords do not match. Check and try again.
+            </span>
+          </label>
+
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="mt-2 inline-flex items-center justify-center gap-2 min-h-[44px] w-full px-5 py-2.5 rounded-md bg-primary text-on-primary font-label hover:bg-on-primary-container active:scale-[0.99] transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-accent focus-visible:ring-offset-2">
+            <span data-design-text-token="label-lg">Create account</span>
+            <i data-lucide="arrow-right" class="w-4 h-4" aria-hidden="true"></i>
+          </button>
+        </form>
+
+        <p data-design-text-token="body-md" class="text-body-md text-on-surface-variant text-center">
+          Already have an account?
+          <a href="../login/Login.html" class="font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-accent rounded">Log in</a>
+        </p>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+      const form = document.getElementById('register-form');
+      const pw = document.getElementById('reg-password');
+      const confirm = document.getElementById('reg-confirm');
+      const confirmErr = document.getElementById('reg-confirm-error');
+
+      confirm.addEventListener('input', () => {
+        const matches = confirm.value === pw.value;
+        confirmErr.hidden = matches;
+        confirm.setAttribute('aria-invalid', String(!matches));
+        confirm.className = matches
+          ? 'min-h-[44px] w-full rounded-md border border-outline bg-surface pl-10 pr-3.5 py-2.5 text-body-md text-on-surface focus:border-primary-accent focus:outline-none focus:ring-2 focus:ring-primary-container'
+          : 'min-h-[44px] w-full rounded-md border border-danger-strong bg-danger-container/30 pl-10 pr-3.5 py-2.5 text-body-md text-on-surface focus:border-danger-strong focus:outline-none focus:ring-2 focus:ring-danger-container';
+      });
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (confirm.value === pw.value && pw.value.length >= 8) {
+          const btn = form.querySelector('button[type="submit"]');
+          btn.innerHTML = '<span>Account ready — open Dashboard →</span>';
+        }
+      });
+    });
+  </script>
+
+
+</body></html>

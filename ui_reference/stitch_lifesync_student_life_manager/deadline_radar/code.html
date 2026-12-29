@@ -1,0 +1,734 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deadline Radar — LifeSync</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#F8F7FC',
+        'surface': '#FFFFFF',
+        'surface-container': '#F1EFF9',
+        'surface-hover': '#F6F4FC',
+        'primary': '#6C59C4',
+        'on-primary': '#FFFFFF',
+        'primary-accent': '#8875D9',
+        'primary-container': '#F4EEFF',
+        'on-primary-container': '#4A3596',
+        'secondary': '#C5B8F0',
+        'on-secondary': '#29263A',
+        'on-surface': '#29263A',
+        'on-surface-variant': '#6B687D',
+        'muted': '#89869B',
+        'outline': '#D8D4EA',
+        'outline-variant': '#EAE7F5',
+        'success': '#69B58B',
+        'on-success': '#002112',
+        'success-container': '#ECF8F1',
+        'on-success-container': '#005233',
+        'warning': '#F2B96F',
+        'on-warning': '#2A1800',
+        'warning-container': '#FFF5E8',
+        'on-warning-container': '#643F00',
+        'danger': '#E87979',
+        'on-danger': '#410007',
+        'danger-strong': '#C83E3E',
+        'on-danger-strong': '#FFFFFF',
+        'danger-container': '#FFEDEB',
+        'on-danger-container': '#7F292C',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Desktop Sidebar -->
+    <aside data-component-id="navigation-sidebar" data-component-type="navigation" data-component-variant="sidebar" class="hidden lg:flex lg:w-64 lg:shrink-0 bg-surface border-r border-outline-variant p-5 flex-col justify-between min-h-[1024px] sticky top-0 h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen|||h-[1024px]===h-screen">
+      <div class="flex flex-col gap-6">
+        <div class="flex items-center gap-2.5 px-2">
+          <div class="w-9 h-9 rounded-md bg-primary text-on-primary flex items-center justify-center">
+            <i data-lucide="radar" class="w-5 h-5" aria-hidden="true"></i>
+          </div>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">LifeSync</span>
+        </div>
+
+        <nav aria-label="Main navigation" class="flex flex-col gap-1">
+          <a href="../dashboard/Dashboard.html" class="flex items-center gap-3 min-h-[44px] px-3 py-2 rounded-md text-on-surface-variant hover:bg-surface-hover hover:text-on-surface transition-colors">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg" class="text-label-lg">Dashboard</span>
+          </a>
+          <a href="../deadline-radar/DeadlineRadar.html" aria-current="page" class="flex items-center justify-between gap-3 min-h-[44px] px-3 py-2 rounded-md bg-primary-container text-on-primary-container font-semibold">
+            <span class="flex items-center gap-3">
+              <i data-lucide="radar" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+              <span data-design-text-token="label-lg" class="text-label-lg">Deadline Radar</span>
+            </span>
+            <span data-design-text-token="label-sm" class="px-2 py-0.5 rounded-full bg-danger-container text-on-danger-container text-label-sm">2</span>
+          </a>
+          <a href="../daily-planner/DailyPlanner.html" class="flex items-center gap-3 min-h-[44px] px-3 py-2 rounded-md text-on-surface-variant hover:bg-surface-hover hover:text-on-surface transition-colors">
+            <i data-lucide="calendar-days" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg" class="text-label-lg">Daily Planner</span>
+          </a>
+          <a href="../goal-tracker/GoalTracker.html" class="flex items-center gap-3 min-h-[44px] px-3 py-2 rounded-md text-on-surface-variant hover:bg-surface-hover hover:text-on-surface transition-colors">
+            <i data-lucide="target" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg" class="text-label-lg">Goal Tracker</span>
+          </a>
+          <a href="../progress/Progress.html" class="flex items-center gap-3 min-h-[44px] px-3 py-2 rounded-md text-on-surface-variant hover:bg-surface-hover hover:text-on-surface transition-colors">
+            <i data-lucide="bar-chart-3" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg" class="text-label-lg">Progress</span>
+          </a>
+          <a href="../settings/Settings.html" class="flex items-center gap-3 min-h-[44px] px-3 py-2 rounded-md text-on-surface-variant hover:bg-surface-hover hover:text-on-surface transition-colors">
+            <i data-lucide="settings" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg" class="text-label-lg">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="bg-surface-container rounded-lg p-4 flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="label-sm" class="text-label-sm text-on-primary-container">Semester 5</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-primary">78%</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-surface overflow-hidden">
+          <div class="h-full rounded-full bg-primary" style="width: 78%"></div>
+        </div>
+        <p data-design-text-token="label-sm" class="text-label-sm font-normal text-on-surface-variant">14 of 18 tasks on track</p>
+      </div>
+    </aside>
+
+    <!-- Tablet Rail -->
+    <aside class="hidden md:flex lg:hidden w-20 shrink-0 bg-surface border-r border-outline-variant py-5 flex-col items-center justify-between min-h-[1024px] sticky top-0 h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen|||h-[1024px]===h-screen">
+      <div class="flex flex-col items-center gap-6">
+        <div class="w-10 h-10 rounded-md bg-primary text-on-primary flex items-center justify-center">
+          <i data-lucide="radar" class="w-5 h-5" aria-hidden="true"></i>
+        </div>
+        <nav aria-label="Tablet navigation" class="flex flex-col items-center gap-2">
+          <a href="../dashboard/Dashboard.html" aria-label="Dashboard" class="w-11 h-11 rounded-md text-on-surface-variant hover:bg-surface-hover flex items-center justify-center"><i data-lucide="layout-dashboard" class="w-5 h-5"></i></a>
+          <a href="../deadline-radar/DeadlineRadar.html" aria-current="page" aria-label="Deadline Radar" class="w-11 h-11 rounded-md bg-primary-container text-on-primary-container flex items-center justify-center"><i data-lucide="radar" class="w-5 h-5"></i></a>
+          <a href="../daily-planner/DailyPlanner.html" aria-label="Daily Planner" class="w-11 h-11 rounded-md text-on-surface-variant hover:bg-surface-hover flex items-center justify-center"><i data-lucide="calendar-days" class="w-5 h-5"></i></a>
+          <a href="../goal-tracker/GoalTracker.html" aria-label="Goal Tracker" class="w-11 h-11 rounded-md text-on-surface-variant hover:bg-surface-hover flex items-center justify-center"><i data-lucide="target" class="w-5 h-5"></i></a>
+          <a href="../progress/Progress.html" aria-label="Progress" class="w-11 h-11 rounded-md text-on-surface-variant hover:bg-surface-hover flex items-center justify-center"><i data-lucide="bar-chart-3" class="w-5 h-5"></i></a>
+          <a href="../settings/Settings.html" aria-label="Settings" class="w-11 h-11 rounded-md text-on-surface-variant hover:bg-surface-hover flex items-center justify-center"><i data-lucide="settings" class="w-5 h-5"></i></a>
+        </nav>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Bar -->
+      <header class="sticky top-0 z-30 h-16 bg-surface border-b border-outline-variant px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 flex-1 max-w-md">
+          <div class="flex items-center gap-2 md:hidden">
+            <div class="w-8 h-8 rounded-md bg-primary text-on-primary flex items-center justify-center">
+              <i data-lucide="radar" class="w-4 h-4" aria-hidden="true"></i>
+            </div>
+          </div>
+          <label class="relative flex items-center w-full">
+            <span class="sr-only">Search deadlines</span>
+            <span aria-hidden="true" class="absolute left-3.5 text-on-surface-variant pointer-events-none flex items-center">
+              <i data-lucide="search" class="w-4 h-4"></i>
+            </span>
+            <input id="radar-search" type="search" placeholder="Search deadlines by title or course..." class="min-h-[40px] w-full rounded-full border border-outline-variant bg-surface-container pl-10 pr-4 py-1.5 text-body-md text-on-surface placeholder:text-on-surface-variant focus:bg-surface focus:border-primary-accent focus:outline-none focus:ring-2 focus:ring-primary-container">
+          </label>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <span data-design-text-token="label-md" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container text-on-surface-variant text-label-md">
+            <i data-lucide="calendar" class="w-3.5 h-3.5" aria-hidden="true"></i>
+            Thu, Dec 24
+          </span>
+          <a href="../reminders/RemindersPanel.html" aria-label="Open reminders, 3 unread" class="relative inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-full border border-outline-variant bg-surface text-on-surface-variant hover:bg-surface-hover hover:text-on-surface transition-colors">
+            <i data-lucide="bell" class="w-4 h-4" aria-hidden="true"></i>
+            <span class="absolute -top-0.5 -right-0.5 min-w-5 h-5 px-1 rounded-full bg-primary text-on-primary text-label-sm flex items-center justify-center tabular-nums">3</span>
+          </a>
+          <div class="flex items-center gap-2 pl-2 border-l border-outline-variant">
+            <div class="w-9 h-9 rounded-full bg-primary-container text-on-primary-container font-headline text-label-md flex items-center justify-center shrink-0">JB</div>
+            <div class="hidden xl:flex flex-col">
+              <span data-design-text-token="label-md" class="text-label-md text-on-surface leading-tight">Jeevasri B.</span>
+              <span class="text-label-sm font-normal text-on-surface-variant leading-tight">B.Tech CS · Sem 5</span>
+            </div>
+            <a href="../login/Login.html" aria-label="Log out" class="inline-flex items-center justify-center min-w-[40px] min-h-[40px] rounded-md text-on-surface-variant hover:bg-surface-hover hover:text-on-surface transition-colors">
+              <i data-lucide="log-out" class="w-4 h-4" aria-hidden="true"></i>
+            </a>
+          </div>
+        </div>
+      </header>
+
+      <main class="flex-1 p-4 sm:p-6 lg:p-8 pb-24 md:pb-8 max-w-[1280px] w-full mx-auto flex flex-col gap-6">
+        <!-- Hero Header -->
+        <section class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h1 class="font-headline text-display-lg-mobile sm:text-display-lg text-on-surface">Deadline Radar</h1>
+            <p data-design-text-token="body-md" class="text-body-md text-on-surface-variant mt-1">Real-time urgency ranking so you always know what to tackle first.</p>
+          </div>
+          <button id="open-add-deadline" type="button" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-md bg-primary text-on-primary text-label-lg font-label hover:bg-on-primary-container transition-colors shrink-0">
+            <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg">Add deadline</span>
+          </button>
+        </section>
+
+        <!-- Clickable Urgency Summary Strip -->
+        <section aria-label="Urgency summary filters" class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <button type="button" data-urgency-filter="overdue" class="urgency-chip text-left p-4 rounded-lg bg-danger-container/50 border border-danger/40 hover:border-danger-strong transition-colors flex items-center justify-between gap-3 min-h-[44px]">
+            <div>
+              <span class="inline-flex items-center gap-1.5 text-label-sm text-on-danger-container font-semibold">
+                <i data-lucide="alert-octagon" class="w-3.5 h-3.5" aria-hidden="true"></i> Overdue
+              </span>
+              <p class="font-headline text-headline-lg tabular-nums text-on-danger-container mt-0.5">1</p>
+            </div>
+            <span class="text-label-sm font-normal text-on-danger-container">Filter →</span>
+          </button>
+
+          <button type="button" data-urgency-filter="critical" class="urgency-chip text-left p-4 rounded-lg bg-surface border border-outline-variant hover:border-danger transition-colors flex items-center justify-between gap-3 min-h-[44px]">
+            <div>
+              <span class="inline-flex items-center gap-1.5 text-label-sm text-on-danger-container font-semibold">
+                <i data-lucide="alert-circle" class="w-3.5 h-3.5" aria-hidden="true"></i> Critical (≤24h)
+              </span>
+              <p class="font-headline text-headline-lg tabular-nums text-on-surface mt-0.5">2</p>
+            </div>
+            <span class="text-label-sm font-normal text-on-surface-variant">Filter →</span>
+          </button>
+
+          <button type="button" data-urgency-filter="upcoming" class="urgency-chip text-left p-4 rounded-lg bg-surface border border-outline-variant hover:border-warning transition-colors flex items-center justify-between gap-3 min-h-[44px]">
+            <div>
+              <span class="inline-flex items-center gap-1.5 text-label-sm text-on-warning-container font-semibold">
+                <i data-lucide="clock" class="w-3.5 h-3.5" aria-hidden="true"></i> Upcoming (≤7d)
+              </span>
+              <p class="font-headline text-headline-lg tabular-nums text-on-surface mt-0.5">3</p>
+            </div>
+            <span class="text-label-sm font-normal text-on-surface-variant">Filter →</span>
+          </button>
+
+          <button type="button" data-urgency-filter="safe" class="urgency-chip text-left p-4 rounded-lg bg-surface border border-outline-variant hover:border-success transition-colors flex items-center justify-between gap-3 min-h-[44px]">
+            <div>
+              <span class="inline-flex items-center gap-1.5 text-label-sm text-on-success-container font-semibold">
+                <i data-lucide="shield-check" class="w-3.5 h-3.5" aria-hidden="true"></i> Safe (&gt;7d)
+              </span>
+              <p class="font-headline text-headline-lg tabular-nums text-on-surface mt-0.5">2</p>
+            </div>
+            <span class="text-label-sm font-normal text-on-surface-variant">Filter →</span>
+          </button>
+        </section>
+
+        <!-- Hero Row: "Do this next" + Radar / Timeline Visual -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <!-- Do This Next Card -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="lg:col-span-5 bg-surface border-2 border-danger/50 rounded-lg p-6 shadow-[0_2px_12px_-2px_rgba(41,38,58,0.06)] flex flex-col justify-between gap-5">
+            <div class="flex flex-col gap-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-danger-container text-on-danger-container text-label-sm font-semibold">
+                  <i data-lucide="zap" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                  Do this next
+                </span>
+                <span class="text-label-sm text-on-surface-variant">High priority · Assignment</span>
+              </div>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">DBMS Normalization Lab</h2>
+              <p data-design-text-token="body-md" class="text-body-md text-on-surface-variant">Upload ER diagram PDF and 3NF SQL schema scripts to the CS302 lab portal.</p>
+            </div>
+
+            <div class="p-4 rounded-md bg-danger-container/40 border border-danger/30 flex items-center justify-between">
+              <div>
+                <span class="text-label-sm font-normal text-on-danger-container block">Time remaining</span>
+                <span data-design-text-token="mono-lg" class="font-mono text-mono-lg tabular-nums text-on-danger-container">14h 20m</span>
+              </div>
+              <span class="text-label-sm text-on-danger-container text-right">Due today<br>11:59 PM</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <button type="button" onclick="showToast(&#39;DBMS Normalization Lab marked completed.&#39;)" class="flex-1 min-h-[44px] px-4 py-2 rounded-md bg-primary text-on-primary text-label-lg hover:bg-on-primary-container transition-colors">
+                Mark completed
+              </button>
+              <button type="button" onclick="document.getElementById(&#39;deadline-modal&#39;).showModal()" class="min-h-[44px] px-4 py-2 rounded-md border border-outline text-label-lg text-on-surface hover:bg-surface-hover transition-colors">
+                Edit
+              </button>
+            </div>
+          </article>
+
+          <!-- Radar Timeline Visual (Desktop/Tablet) + Mobile List Alternative -->
+          <section class="lg:col-span-7 bg-surface border border-outline-variant rounded-lg p-6 shadow-[0_2px_12px_-2px_rgba(41,38,58,0.05)] flex flex-col justify-between gap-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Urgency timeline</h2>
+                <p data-design-text-token="label-sm" class="text-label-sm font-normal text-on-surface-variant">Deadlines plotted by time remaining</p>
+              </div>
+              <span class="text-label-sm text-on-surface-variant hidden sm:inline">Now → 14+ days</span>
+            </div>
+
+            <!-- Horizontal Timeline Zones (md+) -->
+            <div class="hidden md:grid grid-cols-4 gap-3 flex-1 items-stretch">
+              <div class="rounded-md bg-danger-container/35 border border-danger/30 p-3 flex flex-col gap-2">
+                <span class="inline-flex items-center gap-1 text-label-sm text-on-danger-container font-semibold">
+                  <i data-lucide="alert-octagon" class="w-3.5 h-3.5" aria-hidden="true"></i> Overdue
+                </span>
+                <div class="p-2.5 rounded bg-surface border border-danger/40 text-label-sm">
+                  <p class="font-semibold text-on-surface">CN Packet Lab</p>
+                  <p class="text-on-danger-container font-mono text-[11px] mt-0.5">-6h</p>
+                </div>
+              </div>
+
+              <div class="rounded-md bg-danger-container/20 border border-danger/25 p-3 flex flex-col gap-2">
+                <span class="inline-flex items-center gap-1 text-label-sm text-on-danger-container font-semibold">
+                  <i data-lucide="alert-circle" class="w-3.5 h-3.5" aria-hidden="true"></i> ≤ 24 Hours
+                </span>
+                <div class="p-2.5 rounded bg-surface border border-outline-variant text-label-sm">
+                  <p class="font-semibold text-on-surface">DBMS Lab</p>
+                  <p class="text-on-danger-container font-mono text-[11px] mt-0.5">14h 20m</p>
+                </div>
+                <div class="p-2.5 rounded bg-surface border border-outline-variant text-label-sm">
+                  <p class="font-semibold text-on-surface">Ethics Quiz</p>
+                  <p class="text-on-danger-container font-mono text-[11px] mt-0.5">21h 10m</p>
+                </div>
+              </div>
+
+              <div class="rounded-md bg-warning-container/35 border border-warning/35 p-3 flex flex-col gap-2">
+                <span class="inline-flex items-center gap-1 text-label-sm text-on-warning-container font-semibold">
+                  <i data-lucide="clock" class="w-3.5 h-3.5" aria-hidden="true"></i> 1–7 Days
+                </span>
+                <div class="p-2.5 rounded bg-surface border border-outline-variant text-label-sm">
+                  <p class="font-semibold text-on-surface">OS Midterm</p>
+                  <p class="text-on-warning-container font-mono text-[11px] mt-0.5">3d 8h</p>
+                </div>
+                <div class="p-2.5 rounded bg-surface border border-outline-variant text-label-sm">
+                  <p class="font-semibold text-on-surface">Flask API Demo</p>
+                  <p class="text-on-warning-container font-mono text-[11px] mt-0.5">5d 2h</p>
+                </div>
+              </div>
+
+              <div class="rounded-md bg-success-container/35 border border-success/35 p-3 flex flex-col gap-2">
+                <span class="inline-flex items-center gap-1 text-label-sm text-on-success-container font-semibold">
+                  <i data-lucide="shield-check" class="w-3.5 h-3.5" aria-hidden="true"></i> &gt; 7 Days
+                </span>
+                <div class="p-2.5 rounded bg-surface border border-outline-variant text-label-sm">
+                  <p class="font-semibold text-on-surface">AI Proposal</p>
+                  <p class="text-on-success-container font-mono text-[11px] mt-0.5">11d 4h</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Mobile Compact List Alternative -->
+            <div class="flex flex-col gap-2 md:hidden">
+              <div class="flex items-center justify-between p-3 rounded-md bg-danger-container/30 border border-danger/30">
+                <span class="text-label-md text-on-surface">CN Packet Lab</span>
+                <span class="font-mono text-label-sm text-on-danger-container">Overdue 6h</span>
+              </div>
+              <div class="flex items-center justify-between p-3 rounded-md bg-background border border-outline-variant">
+                <span class="text-label-md text-on-surface">DBMS Normalization Lab</span>
+                <span class="font-mono text-label-sm text-on-danger-container">14h 20m</span>
+              </div>
+              <div class="flex items-center justify-between p-3 rounded-md bg-background border border-outline-variant">
+                <span class="text-label-md text-on-surface">OS Midterm</span>
+                <span class="font-mono text-label-sm text-on-warning-container">3d 8h</span>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Filters & All Deadlines List -->
+        <section class="bg-surface border border-outline-variant rounded-lg p-5 sm:p-6 shadow-[0_2px_12px_-2px_rgba(41,38,58,0.05)] flex flex-col gap-5">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">All deadlines</h2>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <select id="filter-category" aria-label="Filter by category" class="min-h-[44px] rounded-md border border-outline bg-surface px-3 py-2 text-label-md text-on-surface focus:border-primary-accent focus:ring-2 focus:ring-primary-container">
+                <option value="all">All categories</option>
+                <option value="Assignment">Assignment</option>
+                <option value="Exam">Exam</option>
+                <option value="Project">Project</option>
+                <option value="Other">Other</option>
+              </select>
+              <select id="filter-priority" aria-label="Filter by priority" class="min-h-[44px] rounded-md border border-outline bg-surface px-3 py-2 text-label-md text-on-surface focus:border-primary-accent focus:ring-2 focus:ring-primary-container">
+                <option value="all">All priorities</option>
+                <option value="High">High</option>
+                <option value="Medium">Medium</option>
+                <option value="Low">Low</option>
+              </select>
+              <select id="filter-status" aria-label="Filter by status" class="min-h-[44px] rounded-md border border-outline bg-surface px-3 py-2 text-label-md text-on-surface focus:border-primary-accent focus:ring-2 focus:ring-primary-container">
+                <option value="all">All statuses</option>
+                <option value="Pending">Pending</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Completed">Completed</option>
+              </select>
+              <button id="reset-filters" type="button" class="min-h-[44px] px-3 py-2 rounded-md text-label-md text-primary hover:bg-primary-container transition-colors">Reset</button>
+            </div>
+          </div>
+
+          <!-- Deadline Rows (Responsive Cards on Mobile, Structured Rows on Desktop) -->
+          <div id="deadline-list" class="flex flex-col gap-3">
+            <!-- Overdue Row -->
+            <article data-urgency="overdue" data-category="Assignment" data-priority="High" data-status="Pending" class="deadline-row p-4 rounded-lg bg-danger-container/30 border border-danger/50 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div class="flex flex-col gap-1.5 min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-danger-strong text-on-danger-strong text-label-sm">
+                    <i data-lucide="alert-octagon" class="w-3.5 h-3.5" aria-hidden="true"></i> Overdue by 6h
+                  </span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-surface border border-outline-variant text-label-sm text-on-surface-variant">Assignment</span>
+                  <span class="text-label-sm font-medium text-on-danger-container">High priority</span>
+                </div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Computer Networks Packet Analysis</h3>
+                <p class="text-body-md text-on-surface-variant">Due Dec 24, 04:00 AM · Wireshark TCP trace</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <select aria-label="Status for Computer Networks Packet Analysis" class="min-h-[40px] rounded-md border border-outline bg-surface px-2.5 py-1 text-label-md text-on-surface">
+                  <option selected>Pending</option>
+                  <option>In Progress</option>
+                  <option>Completed</option>
+                </select>
+                <button type="button" onclick="document.getElementById(&#39;deadline-modal&#39;).showModal()" aria-label="Edit deadline" class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-md border border-outline bg-surface text-on-surface-variant hover:bg-surface-hover hover:text-on-surface">
+                  <i data-lucide="pencil" class="w-4 h-4" aria-hidden="true"></i>
+                </button>
+                <button type="button" onclick="document.getElementById(&#39;delete-modal&#39;).showModal()" aria-label="Delete deadline" class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-md border border-outline bg-surface text-on-danger-container hover:bg-danger-container">
+                  <i data-lucide="trash-2" class="w-4 h-4" aria-hidden="true"></i>
+                </button>
+              </div>
+            </article>
+
+            <!-- Critical Row -->
+            <article data-urgency="critical" data-category="Assignment" data-priority="High" data-status="In Progress" class="deadline-row p-4 rounded-lg bg-surface border border-outline-variant hover:border-secondary transition-colors flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div class="flex flex-col gap-1.5 min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-danger-container text-on-danger-container text-label-sm">
+                    <i data-lucide="alert-circle" class="w-3.5 h-3.5" aria-hidden="true"></i> Critical · 14h 20m left
+                  </span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-surface-container text-label-sm text-on-surface-variant">Assignment</span>
+                  <span class="text-label-sm font-medium text-on-danger-container">High priority</span>
+                </div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">DBMS Normalization Lab</h3>
+                <p class="text-body-md text-on-surface-variant">Due Dec 24, 11:59 PM · Reminder set 2h before</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <select aria-label="Status for DBMS Normalization Lab" class="min-h-[40px] rounded-md border border-outline bg-surface px-2.5 py-1 text-label-md text-on-surface">
+                  <option>Pending</option>
+                  <option selected>In Progress</option>
+                  <option>Completed</option>
+                </select>
+                <button type="button" onclick="document.getElementById(&#39;deadline-modal&#39;).showModal()" aria-label="Edit deadline" class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-md border border-outline bg-surface text-on-surface-variant hover:bg-surface-hover">
+                  <i data-lucide="pencil" class="w-4 h-4" aria-hidden="true"></i>
+                </button>
+                <button type="button" onclick="document.getElementById(&#39;delete-modal&#39;).showModal()" aria-label="Delete deadline" class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-md border border-outline bg-surface text-on-danger-container hover:bg-danger-container">
+                  <i data-lucide="trash-2" class="w-4 h-4" aria-hidden="true"></i>
+                </button>
+              </div>
+            </article>
+
+            <!-- Upcoming Row -->
+            <article data-urgency="upcoming" data-category="Exam" data-priority="High" data-status="In Progress" class="deadline-row p-4 rounded-lg bg-surface border border-outline-variant hover:border-secondary transition-colors flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div class="flex flex-col gap-1.5 min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container text-label-sm">
+                    <i data-lucide="clock" class="w-3.5 h-3.5" aria-hidden="true"></i> Upcoming · 3d 8h left
+                  </span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-surface-container text-label-sm text-on-surface-variant">Exam</span>
+                  <span class="text-label-sm font-medium text-on-surface-variant">High priority</span>
+                </div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Operating Systems Midterm</h3>
+                <p class="text-body-md text-on-surface-variant">Due Dec 27, 09:30 AM · Hall 2B</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <select aria-label="Status for Operating Systems Midterm" class="min-h-[40px] rounded-md border border-outline bg-surface px-2.5 py-1 text-label-md text-on-surface">
+                  <option>Pending</option>
+                  <option selected>In Progress</option>
+                  <option>Completed</option>
+                </select>
+                <button type="button" onclick="document.getElementById(&#39;deadline-modal&#39;).showModal()" aria-label="Edit deadline" class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-md border border-outline bg-surface text-on-surface-variant hover:bg-surface-hover">
+                  <i data-lucide="pencil" class="w-4 h-4" aria-hidden="true"></i>
+                </button>
+                <button type="button" onclick="document.getElementById(&#39;delete-modal&#39;).showModal()" aria-label="Delete deadline" class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-md border border-outline bg-surface text-on-danger-container hover:bg-danger-container">
+                  <i data-lucide="trash-2" class="w-4 h-4" aria-hidden="true"></i>
+                </button>
+              </div>
+            </article>
+
+            <!-- Safe Row -->
+            <article data-urgency="safe" data-category="Project" data-priority="Medium" data-status="Pending" class="deadline-row p-4 rounded-lg bg-surface border border-outline-variant hover:border-secondary transition-colors flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div class="flex flex-col gap-1.5 min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container text-label-sm">
+                    <i data-lucide="shield-check" class="w-3.5 h-3.5" aria-hidden="true"></i> Safe · 11d 4h left
+                  </span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-surface-container text-label-sm text-on-surface-variant">Project</span>
+                  <span class="text-label-sm font-medium text-on-surface-variant">Medium priority</span>
+                </div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">AI Mini-Project Proposal</h3>
+                <p class="text-body-md text-on-surface-variant">Due Jan 04, 05:00 PM · Abstract &amp; dataset</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <select aria-label="Status for AI Mini-Project Proposal" class="min-h-[40px] rounded-md border border-outline bg-surface px-2.5 py-1 text-label-md text-on-surface">
+                  <option selected>Pending</option>
+                  <option>In Progress</option>
+                  <option>Completed</option>
+                </select>
+                <button type="button" onclick="document.getElementById(&#39;deadline-modal&#39;).showModal()" aria-label="Edit deadline" class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-md border border-outline bg-surface text-on-surface-variant hover:bg-surface-hover">
+                  <i data-lucide="pencil" class="w-4 h-4" aria-hidden="true"></i>
+                </button>
+                <button type="button" onclick="document.getElementById(&#39;delete-modal&#39;).showModal()" aria-label="Delete deadline" class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-md border border-outline bg-surface text-on-danger-container hover:bg-danger-container">
+                  <i data-lucide="trash-2" class="w-4 h-4" aria-hidden="true"></i>
+                </button>
+              </div>
+            </article>
+
+            <!-- Completed Row -->
+            <article data-urgency="completed" data-category="Other" data-priority="Low" data-status="Completed" class="deadline-row p-4 rounded-lg bg-surface-container/60 border border-outline-variant flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div class="flex flex-col gap-1.5 min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface border border-outline-variant text-label-sm text-on-surface-variant">
+                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5" aria-hidden="true"></i> Completed
+                  </span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-surface text-label-sm text-on-surface-variant">Other</span>
+                </div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface-variant line-through">Semester 5 Library Book Return</h3>
+                <p class="text-body-md text-on-surface-variant">Completed Dec 23 · Central Library</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="document.getElementById(&#39;delete-modal&#39;).showModal()" aria-label="Delete completed deadline" class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-md border border-outline bg-surface text-on-surface-variant hover:bg-danger-container hover:text-on-danger-container">
+                  <i data-lucide="trash-2" class="w-4 h-4" aria-hidden="true"></i>
+                </button>
+              </div>
+            </article>
+          </div>
+
+          <!-- Empty State -->
+          <div id="radar-empty" hidden class="py-12 text-center flex flex-col items-center gap-3">
+            <span class="w-12 h-12 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center">
+              <i data-lucide="search-x" class="w-6 h-6" aria-hidden="true"></i>
+            </span>
+            <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">No deadlines match these filters</h3>
+            <p data-design-text-token="body-md" class="text-body-md text-on-surface-variant max-w-sm">Try clearing your search or filters, or add a new deadline to track.</p>
+            <button type="button" onclick="document.getElementById(&#39;reset-filters&#39;).click()" class="min-h-[44px] px-4 py-2 rounded-md bg-primary text-on-primary text-label-lg">Reset filters</button>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Add/Edit Deadline Modal -->
+  <dialog id="deadline-modal" class="rounded-lg border border-outline-variant bg-surface p-0 shadow-[0_16px_40px_-8px_rgba(41,38,58,0.18)] max-w-lg w-[calc(100%-2rem)]">
+    <form method="dialog" class="p-6 flex flex-col gap-4">
+      <header class="flex items-start justify-between gap-4">
+        <div>
+          <h2 class="font-headline text-headline-md text-on-surface">Add or edit deadline</h2>
+          <p class="text-body-md text-on-surface-variant">Deadline Radar computes urgency automatically.</p>
+        </div>
+        <button type="submit" aria-label="Close modal" class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-md text-on-surface-variant hover:bg-surface-hover"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </header>
+
+      <label class="flex flex-col gap-1.5">
+        <span class="text-label-md text-on-surface">Title</span>
+        <input type="text" value="DBMS Normalization Lab" class="min-h-[44px] rounded-md border border-outline px-3.5 py-2 text-body-md text-on-surface focus:border-primary-accent focus:ring-2 focus:ring-primary-container">
+      </label>
+
+      <label class="flex flex-col gap-1.5">
+        <span class="text-label-md text-on-surface">Description</span>
+        <textarea rows="2" class="rounded-md border border-outline px-3.5 py-2 text-body-md text-on-surface focus:border-primary-accent focus:ring-2 focus:ring-primary-container">Upload ER diagram and 3NF SQL scripts.</textarea>
+      </label>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <label class="flex flex-col gap-1.5">
+          <span class="text-label-md text-on-surface">Category</span>
+          <select class="min-h-[44px] rounded-md border border-outline px-3 py-2 text-body-md text-on-surface">
+            <option selected>Assignment</option>
+            <option>Exam</option>
+            <option>Project</option>
+            <option>Other</option>
+          </select>
+        </label>
+        <label class="flex flex-col gap-1.5">
+          <span class="text-label-md text-on-surface">Priority</span>
+          <select class="min-h-[44px] rounded-md border border-outline px-3 py-2 text-body-md text-on-surface">
+            <option selected>High</option>
+            <option>Medium</option>
+            <option>Low</option>
+          </select>
+        </label>
+        <label class="flex flex-col gap-1.5">
+          <span class="text-label-md text-on-surface">Submission date</span>
+          <input type="date" value="2026-12-24" class="min-h-[44px] rounded-md border border-outline px-3 py-2 text-body-md text-on-surface">
+        </label>
+        <label class="flex flex-col gap-1.5">
+          <span class="text-label-md text-on-surface">Submission time</span>
+          <input type="time" value="23:59" class="min-h-[44px] rounded-md border border-outline px-3 py-2 text-body-md text-on-surface">
+        </label>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <label class="flex flex-col gap-1.5">
+          <span class="text-label-md text-on-surface">Status</span>
+          <select class="min-h-[44px] rounded-md border border-outline px-3 py-2 text-body-md text-on-surface">
+            <option>Pending</option>
+            <option selected>In Progress</option>
+            <option>Completed</option>
+          </select>
+        </label>
+        <label class="flex flex-col gap-1.5">
+          <span class="text-label-md text-on-surface">Reminder (optional)</span>
+          <input type="datetime-local" class="min-h-[44px] rounded-md border border-outline px-3 py-2 text-body-md text-on-surface">
+        </label>
+      </div>
+
+      <footer class="flex items-center justify-end gap-3 pt-3 border-t border-outline-variant">
+        <button type="submit" class="min-h-[44px] px-4 py-2 rounded-md border border-outline text-label-lg text-on-surface hover:bg-surface-hover">Cancel</button>
+        <button type="submit" onclick="showToast(&#39;Deadline saved to Radar.&#39;)" class="min-h-[44px] px-5 py-2 rounded-md bg-primary text-on-primary text-label-lg hover:bg-on-primary-container">Save deadline</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Delete Confirmation Modal -->
+  <dialog id="delete-modal" role="alertdialog" class="rounded-lg border border-outline-variant bg-surface p-0 shadow-[0_16px_40px_-8px_rgba(41,38,58,0.18)] max-w-md w-[calc(100%-2rem)]">
+    <form method="dialog" class="p-6 flex flex-col gap-4">
+      <div class="flex items-center gap-3">
+        <span class="w-10 h-10 rounded-full bg-danger-container text-on-danger-container flex items-center justify-center shrink-0"><i data-lucide="trash-2" class="w-5 h-5"></i></span>
+        <h2 class="font-headline text-headline-md text-on-surface">Delete this deadline?</h2>
+      </div>
+      <p class="text-body-md text-on-surface-variant">This permanently removes the deadline and any linked reminders.</p>
+      <footer class="flex items-center justify-end gap-3 pt-2">
+        <button type="submit" class="min-h-[44px] px-4 py-2 rounded-md border border-outline text-label-lg text-on-surface">Keep deadline</button>
+        <button type="submit" onclick="showToast(&#39;Deadline deleted.&#39;)" class="min-h-[44px] px-4 py-2 rounded-md bg-danger-strong text-on-danger-strong text-label-lg">Delete deadline</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Toast Feedback -->
+  <div id="radar-toast" hidden role="status" aria-live="polite" class="fixed bottom-20 md:bottom-6 right-6 z-50 flex items-center gap-3 p-4 rounded-lg bg-surface border border-success/40 shadow-[0_8px_24px_-4px_rgba(41,38,58,0.14)]">
+    <span class="w-8 h-8 rounded-full bg-success-container text-on-success-container flex items-center justify-center shrink-0"><i data-lucide="check-circle-2" class="w-4 h-4"></i></span>
+    <span id="radar-toast-msg" class="text-body-md font-medium text-on-surface">Saved.</span>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav data-component-id="navigation-mobile" data-component-type="navigation" data-component-variant="mobile" aria-label="Mobile navigation" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-surface border-t border-outline-variant p-1.5 grid grid-cols-6 gap-1">
+    <a href="../dashboard/Dashboard.html" class="flex flex-col items-center justify-center min-h-[48px] py-1 rounded-md text-on-surface-variant"><i data-lucide="layout-dashboard" class="w-4 h-4"></i><span class="text-[10px] font-medium mt-0.5">Home</span></a>
+    <a href="../deadline-radar/DeadlineRadar.html" aria-current="page" class="flex flex-col items-center justify-center min-h-[48px] py-1 rounded-md bg-primary-container text-on-primary-container"><i data-lucide="radar" class="w-4 h-4"></i><span class="text-[10px] font-semibold mt-0.5">Radar</span></a>
+    <a href="../daily-planner/DailyPlanner.html" class="flex flex-col items-center justify-center min-h-[48px] py-1 rounded-md text-on-surface-variant"><i data-lucide="calendar-days" class="w-4 h-4"></i><span class="text-[10px] font-medium mt-0.5">Planner</span></a>
+    <a href="../goal-tracker/GoalTracker.html" class="flex flex-col items-center justify-center min-h-[48px] py-1 rounded-md text-on-surface-variant"><i data-lucide="target" class="w-4 h-4"></i><span class="text-[10px] font-medium mt-0.5">Goals</span></a>
+    <a href="../progress/Progress.html" class="flex flex-col items-center justify-center min-h-[48px] py-1 rounded-md text-on-surface-variant"><i data-lucide="bar-chart-3" class="w-4 h-4"></i><span class="text-[10px] font-medium mt-0.5">Progress</span></a>
+    <a href="../settings/Settings.html" class="flex flex-col items-center justify-center min-h-[48px] py-1 rounded-md text-on-surface-variant"><i data-lucide="settings" class="w-4 h-4"></i><span class="text-[10px] font-medium mt-0.5">Settings</span></a>
+  </nav>
+
+  <script>
+    function showToast(msg) {
+      const toast = document.getElementById('radar-toast');
+      document.getElementById('radar-toast-msg').textContent = msg;
+      toast.hidden = false;
+      setTimeout(() => { toast.hidden = true; }, 3200);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+      document.getElementById('open-add-deadline').addEventListener('click', () => {
+        document.getElementById('deadline-modal').showModal();
+      });
+
+      let activeUrgency = 'all';
+      const rows = Array.from(document.querySelectorAll('.deadline-row'));
+      const empty = document.getElementById('radar-empty');
+      const catSel = document.getElementById('filter-category');
+      const priSel = document.getElementById('filter-priority');
+      const staSel = document.getElementById('filter-status');
+      const searchInput = document.getElementById('radar-search');
+
+      function applyFilters() {
+        const q = searchInput.value.trim().toLowerCase();
+        let visible = 0;
+        rows.forEach(row => {
+          const matchU = activeUrgency === 'all' || row.dataset.urgency === activeUrgency;
+          const matchC = catSel.value === 'all' || row.dataset.category === catSel.value;
+          const matchP = priSel.value === 'all' || row.dataset.priority === priSel.value;
+          const matchS = staSel.value === 'all' || row.dataset.status === staSel.value;
+          const matchQ = !q || row.textContent.toLowerCase().includes(q);
+          const show = matchU && matchC && matchP && matchS && matchQ;
+          row.hidden = !show;
+          if (show) visible++;
+        });
+        empty.hidden = visible > 0;
+      }
+
+      document.querySelectorAll('.urgency-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const val = chip.dataset.urgencyFilter;
+          activeUrgency = activeUrgency === val ? 'all' : val;
+          applyFilters();
+        });
+      });
+
+      [catSel, priSel, staSel].forEach(el => el.addEventListener('change', applyFilters));
+      searchInput.addEventListener('input', applyFilters);
+      document.getElementById('reset-filters').addEventListener('click', () => {
+        activeUrgency = 'all';
+        catSel.value = 'all';
+        priSel.value = 'all';
+        staSel.value = 'all';
+        searchInput.value = '';
+        applyFilters();
+      });
+    });
+  </script>
+
+
+</body></html>
