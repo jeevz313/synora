@@ -1,1 +1,186 @@
-{% extends 'base.html' %}{% block title %}Dashboard — LifeSync{% endblock %}{% block content %}<section class="flex flex-wrap justify-between items-center gap-4"><div><h1 class="font-headline text-3xl font-bold">Good {{greeting()}}, {{current_user.name.split()[0]}}</h1><p class="text-on-surface-variant mt-1">You have <b class="text-danger-strong">{{stats.critical}} critical deadlines</b> due within 24 hours and {{activities|length}} scheduled activities today.</p></div><a class="btn btn-primary" href="{{url_for('radar')}}?action=add">＋ Add deadline</a></section><section class="grid grid-cols-2 lg:grid-cols-4 gap-4">{% for label,value,link,color in [('Total tasks',stats.total,'all','primary'),('Completed',stats.completed,'completed','success'),('Pending',stats.pending,'pending','warning'),('Overdue',stats.overdue,'overdue','danger')] %}<a class="card p-5 hover:-translate-y-0.5 transition" href="{{url_for('radar')}}?filter={{'overdue' if link=='overdue' else 'all'}}{% if link in ['completed','pending'] %}&status={{'Completed' if link=='completed' else 'Pending'}}{% endif %}"><span class="text-sm text-on-surface-variant">{{label}}</span><p class="font-headline text-3xl font-bold mt-3">{{value}}</p><span class="text-xs text-primary">View {{label|lower}} →</span></a>{% endfor %}</section><div class="grid lg:grid-cols-12 gap-6"><section class="card p-6 lg:col-span-7"><div class="flex justify-between items-center"><div><h2 class="font-headline text-lg font-bold">Upcoming deadlines</h2><p class="text-xs text-on-surface-variant">Prioritized by Deadline Radar</p></div><a class="text-primary text-sm" href="{{url_for('radar')}}">Open Radar →</a></div><div class="mt-4 space-y-3">{% for d in deadlines %}<article class="rounded-xl border p-4 {{'bg-danger-container/40 border-danger' if deadline_urgency(d)=='overdue' else 'border-outline-variant'}}"><div class="text-xs text-on-surface-variant">{{deadline_urgency(d)|title}} · {{d.category}}{% if d.course_code %} · {{d.course_code}}{% endif %}</div><b>{{d.title}}</b><div class="text-xs mt-1">{{d.due_at|replace('T',' ')}} · {{d.priority}} priority</div></article>{% else %}<p class="py-8 text-center text-on-surface-variant">No deadlines yet. Add one when you’re ready.</p>{% endfor %}</div></section><section class="card p-6 lg:col-span-5"><div class="flex justify-between"><div><h2 class="font-headline text-lg font-bold">Today’s schedule</h2><p class="text-xs text-on-surface-variant">{{today_label}}</p></div><a class="text-primary text-sm" href="{{url_for('planner')}}">Full planner →</a></div><div class="mt-4 space-y-3">{% for a in activities %}<div class="rounded-xl bg-background border border-outline-variant p-3"><span class="font-mono text-xs">{{a.start_time}}–{{a.end_time}}</span><span class="ml-2 text-xs text-primary">{{a.category}}</span><p class="font-semibold mt-1">{{a.title}}</p></div>{% else %}<p class="py-8 text-center text-on-surface-variant">A little open space in your day.</p>{% endfor %}</div></section></div><div class="grid lg:grid-cols-12 gap-6"><section class="card p-6 lg:col-span-7"><div class="flex justify-between"><h2 class="font-headline text-lg font-bold">Productivity overview</h2><a href="{{url_for('progress')}}" class="text-primary text-sm">Full analytics →</a></div><div class="h-64 mt-4"><canvas id="weekChart" aria-label="Tasks completed this week"></canvas></div></section><section class="card p-6 lg:col-span-5"><div class="flex justify-between"><h2 class="font-headline text-lg font-bold">Goal progress</h2><a href="{{url_for('goals')}}" class="text-primary text-sm">All goals →</a></div><div class="space-y-5 mt-5">{% for g in goals %}<div><div class="flex justify-between text-sm"><span>{{g.row.title}}</span><span>{{g.progress}}%</span></div><div class="h-2.5 rounded-full bg-surface-container mt-2"><div class="h-full rounded-full bg-primary" style="width:{{g.progress}}%"></div></div></div>{% else %}<p class="text-sm text-on-surface-variant">Add a goal and celebrate each milestone.</p>{% endfor %}</div></section></div>{% endblock %}{% block scripts %}<script>new Chart(document.getElementById('weekChart'),{type:'bar',data:{labels:{{weekly['labels']|tojson}},datasets:[{data:{{weekly['values']|tojson}},backgroundColor:'#8875D9',borderRadius:8}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{stepSize:1},grid:{color:'#EAE7F5'}},x:{grid:{display:false}}}}})</script>{% endblock %}
+{% extends 'base.html' %}
+{% block title %}Dashboard — LifeSync{% endblock %}
+{% block content %}
+<section class="flex flex-wrap justify-between items-end gap-4">
+  <div>
+    <p class="uppercase tracking-widest text-xs font-semibold text-on-surface-variant">{{today_label}}</p>
+    <h1 class="font-headline text-4xl sm:text-5xl mt-1">Good {{greeting()}}, {{current_user.name.split()[0]}}</h1>
+    <p class="text-on-surface-variant mt-2">Here’s your day, gently organized. You have {{stats.critical}} critical deadlines and {{activities|length}} activities planned.</p>
+  </div>
+  <a class="btn btn-primary inline-flex items-center gap-2" href="{{url_for('radar')}}?action=add"><i data-lucide="plus" class="w-4 h-4"></i>Add deadline</a>
+</section>
+
+<section class="grid grid-cols-2 lg:grid-cols-4 gap-4" aria-label="Deadline summary">
+  {% for label,value,link in [('Total',stats.total,'all'),('Completed',stats.completed,'completed'),('Pending',stats.pending,'pending'),('Overdue',stats.overdue,'overdue')] %}
+  <a class="card p-5 hover:-translate-y-0.5 transition {{'bg-primary text-white' if link=='all' else ''}}" href="{{url_for('radar')}}?filter={{'overdue' if link=='overdue' else 'all'}}{% if link in ['completed','pending'] %}&status={{'Completed' if link=='completed' else 'Pending'}}{% endif %}">
+    <span class="text-sm {{'text-white/75' if link=='all' else 'text-on-surface-variant'}}">{{label}}</span>
+    <p class="font-headline text-4xl mt-3 tabular-nums">{{value}}</p>
+    <span class="text-xs {{'text-white/80' if link=='all' else 'text-primary'}}">View {{label|lower}} →</span>
+  </a>
+  {% endfor %}
+</section>
+
+<div class="grid lg:grid-cols-12 gap-6">
+  <section class="card p-6 lg:col-span-7">
+    <div class="flex justify-between items-center gap-3">
+      <div><h2 class="font-headline text-2xl">Upcoming deadlines</h2><p class="text-xs text-on-surface-variant">Your next three, ranked by urgency and priority.</p></div>
+      <a class="text-primary text-sm whitespace-nowrap" href="{{url_for('radar')}}">Open Radar →</a>
+    </div>
+    <div class="mt-4 space-y-3">
+      {% for d in deadlines %}
+      <article class="dashboard-deadline rounded-2xl border p-4 {{'bg-warning-container border-warning' if deadline_urgency(d)=='critical' else 'border-outline-variant bg-white/50'}}" data-search-text="{{(d.title+' '+d.course_code+' '+d.description)|lower}}">
+        <div class="text-xs text-on-surface-variant">{{deadline_urgency(d)|title}} · {{d.category}}{% if d.course_code %} · {{d.course_code}}{% endif %}</div>
+        <b>{{d.title}}</b>
+        <div class="text-xs mt-1 text-on-surface-variant">{{d.due_at|replace('T',' ')}} · {{d.priority}} priority</div>
+      </article>
+      {% else %}
+      <p class="py-8 text-center text-on-surface-variant">No upcoming deadlines. Enjoy the breathing room.</p>
+      {% endfor %}
+    </div>
+  </section>
+  <section class="card p-6 lg:col-span-5">
+    <div class="flex justify-between"><div><h2 class="font-headline text-2xl">Today’s schedule</h2><p class="text-xs text-on-surface-variant">{{today_label}}</p></div><a class="text-primary text-sm" href="{{url_for('planner')}}">Full planner →</a></div>
+    <div class="mt-4 space-y-3">
+      {% for a in activities %}
+      <article class="dashboard-activity rounded-xl bg-background border border-outline-variant p-3" data-search-text="{{(a.title+' '+a.description+' '+a.category)|lower}}">
+        <span class="font-mono text-xs">{{a.start_time}}–{{a.end_time}}</span><span class="ml-2 text-xs text-primary">{{a.category}}</span>
+        <p class="font-semibold mt-1 {{'line-through text-on-surface-variant' if a.is_done}}">{{a.title}}</p>
+      </article>
+      {% else %}
+      <p class="py-8 text-center text-on-surface-variant">A little open space in your day.</p>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+
+<div class="grid lg:grid-cols-12 gap-6">
+  <section class="card p-6 lg:col-span-7">
+    <div class="flex justify-between"><div><h2 class="font-headline text-2xl">Weekly completion</h2><p class="text-xs text-on-surface-variant">Deadlines and activities completed, Monday to Sunday.</p></div><a href="{{url_for('progress')}}" class="text-primary text-sm">Progress →</a></div>
+    <div class="h-64 mt-4"><canvas id="weekChart" role="img" aria-label="Completed deadlines and activities this week"></canvas></div>
+  </section>
+  <section class="card p-6 lg:col-span-5">
+    <div class="flex justify-between items-center"><h2 class="font-headline text-2xl">Goal progress</h2><a href="{{url_for('goals')}}" class="text-primary text-sm">All goals →</a></div>
+    <div class="space-y-5 mt-5">
+      {% for g in goals %}
+      <div class="dashboard-goal" data-search-text="{{g.row.title|lower}}">
+        <div class="flex justify-between text-sm"><span>{{g.row.title}}</span><span class="font-mono">{{g.progress}}%</span></div>
+        <div class="h-2.5 rounded-full bg-surface-container mt-2"><div class="h-full rounded-full bg-primary" style="width:{{g.progress}}%"></div></div>
+      </div>
+      {% else %}
+      <p class="text-sm text-on-surface-variant">Add a goal and celebrate each milestone.</p>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+
+<div class="grid lg:grid-cols-12 gap-6">
+  <section class="card p-6 lg:col-span-4">
+    <h2 class="font-headline text-2xl">Daily progress</h2>
+    <div class="flex items-center gap-5 mt-5">
+      <svg class="shrink-0" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="Today's work is {{daily_progress.percent}} percent complete">
+        <circle cx="60" cy="60" r="48" fill="none" stroke="#EDE5DA" stroke-width="10"/>
+        <circle cx="60" cy="60" r="48" fill="none" stroke="#4A1D4E" stroke-width="10" stroke-linecap="round" stroke-dasharray="{{(daily_progress.percent * 301.59 / 100)|round(1)}} 301.59" transform="rotate(-90 60 60)"/>
+        <text x="60" y="58" text-anchor="middle" fill="#231426" font-size="26" font-family="JetBrains Mono">{{daily_progress.percent}}%</text>
+        <text x="60" y="76" text-anchor="middle" fill="#6E5D70" font-size="9" font-family="Inter">IN SYNC</text>
+      </svg>
+      <div><p class="font-mono text-lg">{{daily_progress.completed}} / {{daily_progress.total}}</p><p class="text-sm text-on-surface-variant">activities and due deadlines complete</p></div>
+    </div>
+  </section>
+  <section class="card p-6 lg:col-span-4">
+    <div class="flex justify-between items-center"><div><h2 class="font-headline text-2xl">Badges</h2><p class="text-xs text-on-surface-variant">Little wins worth keeping.</p></div><span class="rounded-full bg-primary-container px-3 py-1 text-xs">{{badges|selectattr('earned')|list|length}} earned</span></div>
+    <div class="space-y-3 mt-4">
+      {% for badge in badges %}
+      <article class="dashboard-badge flex items-center gap-3 rounded-xl border border-outline-variant bg-background p-3" data-search-text="{{(badge.name+' '+badge.detail)|lower}}">
+        <span class="w-9 h-9 rounded-full {{'bg-success-container text-success' if badge.earned else 'bg-white text-on-surface-variant'}} flex items-center justify-center"><i data-lucide="{{'badge-check' if badge.earned else 'sparkles'}}" class="w-4 h-4"></i></span>
+        <div class="min-w-0"><b class="text-sm">{{badge.name}}</b><p class="text-xs text-on-surface-variant">{{badge.detail}}</p></div>
+        <span class="ml-auto text-xs {{'text-success' if badge.earned else 'text-on-surface-variant'}}">{{'Earned' if badge.earned else 'In progress'}}</span>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  <section class="card p-6 lg:col-span-4 bg-primary text-white">
+    <div class="flex justify-between items-start"><div><h2 class="font-headline text-2xl">Focus timer</h2><p id="focusStatus" class="text-sm text-white/75" aria-live="polite">Ready for one calm sprint.</p></div><span class="rounded-full bg-white/15 px-3 py-1 text-xs">25 min</span></div>
+    <p id="focusClock" class="font-mono text-5xl mt-8 tabular-nums" role="timer" aria-label="25 minutes remaining">25:00</p>
+    <div class="flex gap-3 mt-6">
+      <button id="focusStart" type="button" class="btn bg-white text-primary border-white">{{'Start focus'}}</button>
+      <button id="focusPause" type="button" class="btn bg-white/10 text-white border-white/30" disabled>Pause</button>
+      <button id="focusReset" type="button" class="btn bg-white/10 text-white border-white/30">Reset</button>
+    </div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  const weekCanvas = document.getElementById('weekChart');
+  if (weekCanvas && window.Chart) {
+    new Chart(weekCanvas, {
+      type: 'bar',
+      data: {
+        labels: {{weekly['labels']|tojson}},
+        datasets: [{label: 'Completed', data: {{weekly['values']|tojson}}, backgroundColor: '#7A3B80', borderRadius: 9, maxBarThickness: 42}]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: {legend: {display: false}},
+        scales: {
+          y: {beginAtZero: true, ticks: {stepSize: 1}, grid: {color: '#EDE5DA'}},
+          x: {grid: {display: false}}
+        }
+      }
+    });
+  }
+  (() => {
+    const clock = document.getElementById('focusClock');
+    const status = document.getElementById('focusStatus');
+    const start = document.getElementById('focusStart');
+    const pause = document.getElementById('focusPause');
+    const reset = document.getElementById('focusReset');
+    const duration = 25 * 60;
+    let remaining = duration;
+    let interval = null;
+    const render = () => {
+      const minutes = Math.floor(remaining / 60);
+      const seconds = remaining % 60;
+      clock.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+      clock.setAttribute('aria-label', `${minutes} minutes ${seconds} seconds remaining`);
+    };
+    const stop = () => {
+      if (interval !== null) window.clearInterval(interval);
+      interval = null;
+      pause.disabled = true;
+    };
+    start.addEventListener('click', () => {
+      if (interval !== null) return;
+      if (remaining === 0) remaining = duration;
+      status.textContent = 'You’ve got this. One step at a time.';
+      start.disabled = true;
+      pause.disabled = false;
+      interval = window.setInterval(() => {
+        remaining -= 1;
+        render();
+        if (remaining <= 0) {
+          remaining = 0;
+          render();
+          stop();
+          start.disabled = false;
+          status.textContent = 'Lovely work — your focus sprint is complete.';
+        }
+      }, 1000);
+    });
+    pause.addEventListener('click', () => {
+      if (interval === null) return;
+      stop();
+      start.disabled = false;
+      status.textContent = 'Paused. Take the time you need.';
+    });
+    reset.addEventListener('click', () => {
+      stop();
+      remaining = duration;
+      render();
+      start.disabled = false;
+      status.textContent = 'Ready for one calm sprint.';
+    });
+    render();
+  })();
+</script>
+{% endblock %}

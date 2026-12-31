@@ -1,3 +1,52 @@
-{% extends 'base.html' %}{% block title %}{{'Create account' if mode=='register' else 'Log in'}} — LifeSync{% endblock %}{% block auth_content %}{% set errors = errors|default({}) %}<div class="min-h-screen flex flex-col lg:flex-row"><aside class="hidden lg:flex lg:w-[44%] bg-white border-r border-outline-variant p-12 flex-col justify-between"><a href="/" class="font-headline text-xl font-bold">🟣 LifeSync</a><div class="max-w-md space-y-6"><span class="rounded-full px-3 py-1 bg-primary-container text-on-primary-container text-xs">✨ Built for college students</span><h1 class="font-headline text-4xl font-bold leading-tight">Know what is urgent within five seconds.</h1><p class="text-on-surface-variant">Bring assignments, exams, project submissions, daily schedules, and semester goals into one calm workspace powered by Deadline Radar.</p><div class="rounded-2xl bg-background border border-outline-variant p-5"><span class="text-xs text-danger-strong">Critical · demo preview</span><p class="font-semibold mt-2">DBMS Normalization Lab</p><p class="text-sm text-on-surface-variant">CS302 · High priority · Due soon</p></div></div><p class="text-xs text-on-surface-variant">LifeSync Smart Student Life Manager · Private per-student workspace</p></aside><main class="flex-1 flex items-center justify-center p-5 sm:p-10"><section class="card w-full max-w-md p-6 sm:p-8 space-y-6"><a href="/" class="font-headline text-lg font-bold lg:hidden">🟣 LifeSync</a><header><h2 class="font-headline text-2xl font-bold">{{'Create your account' if mode=='register' else 'Welcome back'}}</h2><p class="text-sm text-on-surface-variant mt-1">{{'Start organizing your semester deadlines and daily plan.' if mode=='register' else 'Log in to check your Deadline Radar and today’s schedule.'}}</p></header>
-{% if error %}<div role="alert" class="rounded-xl bg-danger-container border border-danger p-4 text-sm text-on-danger-container"><b>Incorrect email or password</b><br>Check your college email and password, then try again.</div>{% endif %}{% if errors|default({}) %}<div role="alert" class="rounded-xl bg-danger-container border border-danger p-4 text-sm text-on-danger-container">Please review the highlighted fields.</div>{% endif %}
-<form method="post" class="space-y-4" novalidate><input type="hidden" name="csrf_token" value="{{csrf_token}}">{% if mode=='register' %}<label class="block text-sm">Full name<input class="field mt-1" name="name" required value="{{values.get('name','')}}" autocomplete="name">{% if (errors|default({})).get('name') %}<small class="text-danger-strong">{{(errors|default({})).get('name')}}</small>{% endif %}</label>{% endif %}<label class="block text-sm">College email<input class="field mt-1" name="email" type="email" required value="{{values.get('email','')}}" autocomplete="email" placeholder="you@college.edu">{% if (errors|default({})).get('email') %}<small class="text-danger-strong">{{(errors|default({})).get('email')}}</small>{% endif %}</label><label class="block text-sm">Password<input class="field mt-1" name="password" type="password" required autocomplete="{{'new-password' if mode=='register' else 'current-password'}}">{% if mode=='register' %}<small class="text-on-surface-variant">Use at least 8 characters with a number.</small>{% endif %}{% if (errors|default({})).get('password') %}<small class="block text-danger-strong">{{(errors|default({})).get('password')}}</small>{% endif %}</label>{% if mode=='register' %}<label class="block text-sm">Confirm password<input class="field mt-1" name="confirm_password" type="password" required autocomplete="new-password">{% if (errors|default({})).get('confirm') %}<small class="text-danger-strong">{{(errors|default({})).get('confirm')}}</small>{% endif %}</label>{% endif %}<button class="btn btn-primary w-full">{{'Create account' if mode=='register' else 'Log in to LifeSync'}} →</button></form><p class="text-center text-sm text-on-surface-variant">{% if mode=='register' %}Already have an account? <a class="text-primary font-semibold" href="{{url_for('login')}}">Log in</a>{% else %}New to LifeSync? <a class="text-primary font-semibold" href="{{url_for('register')}}">Create an account</a>{% endif %}</p></section></main></div>{% endblock %}
+{% extends 'base.html' %}
+{% block title %}{{'Create account' if mode=='register' else 'Log in'}} — LifeSync{% endblock %}
+{% block auth_content %}
+{% set errors = errors|default({}) %}
+<main class="min-h-screen flex items-center justify-center p-5 sm:p-8">
+  <section class="card w-full max-w-md p-6 sm:p-8 space-y-6">
+    <header class="flex items-center justify-between">
+      <a href="{{url_for('index')}}" class="flex items-center gap-3">
+        <span class="w-9 h-9 rounded-xl bg-primary text-white flex items-center justify-center"><i data-lucide="sparkles"></i></span>
+        <b class="font-headline text-2xl">LifeSync</b>
+      </a>
+      <span class="rounded-full bg-primary-container text-primary px-3 py-1 text-xs">{{'Student portal' if mode=='register' else 'Welcome back'}}</span>
+    </header>
+    <div>
+      <h1 class="font-headline text-4xl">{{'Create your account' if mode=='register' else 'Sign in to LifeSync'}}</h1>
+      <p class="text-sm text-on-surface-variant mt-2">{{'See what is urgent within five seconds and earn coins as you finish goals.' if mode=='register' else 'Check your urgent deadlines and keep your daily streak alive.'}}</p>
+    </div>
+    {% if rate_error %}<div role="alert" class="rounded-xl bg-danger-container border border-danger p-4 text-sm text-on-danger-container"><b>Too many attempts</b><br>Please wait a few minutes before trying to sign in again.</div>{% endif %}
+    {% if error %}<div role="alert" class="rounded-xl bg-danger-container border border-danger p-4 text-sm text-on-danger-container"><b>Incorrect email or password</b><br>Check your college email and password, then try again.</div>{% endif %}
+    {% if errors %}<div role="alert" class="rounded-xl bg-danger-container border border-danger p-4 text-sm text-on-danger-container">Please review the highlighted fields.</div>{% endif %}
+    <form method="post" class="space-y-4">
+      <input type="hidden" name="csrf_token" value="{{csrf_token}}">
+      {% if mode=='register' %}
+      <label class="block text-sm font-medium" for="name">Full name
+        <input id="name" class="field mt-1" name="name" type="text" required maxlength="100" autocomplete="name" value="{{values.get('name','')}}" aria-invalid="{{'true' if errors.get('name') else 'false'}}">
+        {% if errors.get('name') %}<small class="block text-danger-strong mt-1">{{errors.get('name')}}</small>{% endif %}
+      </label>
+      {% endif %}
+      <label class="block text-sm font-medium" for="email">College email
+        <input id="email" class="field mt-1" name="email" type="email" required maxlength="254" autocomplete="email" value="{{values.get('email','')}}" placeholder="you@college.edu" aria-invalid="{{'true' if errors.get('email') else 'false'}}">
+        {% if errors.get('email') %}<small class="block text-danger-strong mt-1">{{errors.get('email')}}</small>{% endif %}
+      </label>
+      <label class="block text-sm font-medium" for="password">Password
+        <input id="password" class="field mt-1" name="password" type="password" required maxlength="128" autocomplete="{{'new-password' if mode=='register' else 'current-password'}}" {% if mode=='register' %}minlength="8" pattern="(?=.*[0-9]).{8,}" aria-describedby="passwordHelp"{% endif %} aria-invalid="{{'true' if errors.get('password') else 'false'}}">
+        {% if mode=='register' %}<small id="passwordHelp" class="block text-on-surface-variant mt-1">Use at least 8 characters and include one number.</small>{% endif %}
+        {% if errors.get('password') %}<small class="block text-danger-strong mt-1">{{errors.get('password')}}</small>{% endif %}
+      </label>
+      {% if mode=='register' %}
+      <label class="block text-sm font-medium" for="confirm_password">Confirm password
+        <input id="confirm_password" class="field mt-1" name="confirm_password" type="password" required autocomplete="new-password" aria-invalid="{{'true' if errors.get('confirm') else 'false'}}">
+        {% if errors.get('confirm') %}<small class="block text-danger-strong mt-1">{{errors.get('confirm')}}</small>{% endif %}
+      </label>
+      {% endif %}
+      <button class="btn btn-primary w-full">{{'Create account' if mode=='register' else 'Log in'}} <span aria-hidden="true">→</span></button>
+    </form>
+    <p class="text-center text-sm text-on-surface-variant">
+      {% if mode=='register' %}Already have an account? <a class="text-primary font-semibold" href="{{url_for('login')}}">Log in</a>
+      {% else %}New to LifeSync? <a class="text-primary font-semibold" href="{{url_for('register')}}">Create an account</a>{% endif %}
+    </p>
+  </section>
+</main>
+{% endblock %}

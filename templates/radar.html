@@ -1,2 +1,156 @@
-{% extends 'base.html' %}{% block title %}Deadline Radar — LifeSync{% endblock %}{% block content %}<section class="flex flex-wrap justify-between items-center gap-4"><div><h1 class="font-headline text-3xl font-bold">Deadline Radar</h1><p class="text-on-surface-variant mt-1">Real-time urgency ranking so you always know what to tackle first.</p></div><button class="btn btn-primary" onclick="document.getElementById('deadlineDialog').showModal()">＋ Add deadline</button></section><section class="grid grid-cols-2 lg:grid-cols-4 gap-3">{% for key,label,val in [('overdue','Overdue',stats.overdue),('critical','Critical (≤24h)',stats.critical),('upcoming','Upcoming (≤7d)',stats.upcoming),('safe','Safe (>7d)',stats.safe)] %}<button data-urgency-filter="{{key}}" class="urgency-card text-left card p-4 hover:border-primary"><span class="text-sm">{{label}}</span><b class="block font-headline text-2xl mt-1">{{val}}</b><span class="text-xs text-primary">Filter →</span></button>{% endfor %}</section><div class="grid lg:grid-cols-12 gap-6"><section class="card p-6 lg:col-span-5"><span class="rounded-full bg-primary-container text-on-primary-container px-3 py-1 text-xs">⚡ Do this next</span>{% if next_deadline %}<h2 class="font-headline text-xl font-bold mt-4">{{next_deadline.title}}</h2><p class="text-on-surface-variant mt-2">{{next_deadline.description or 'A good next step, at your pace.'}}</p><div class="rounded-xl bg-danger-container/50 p-4 mt-4 text-sm">{{next_deadline.priority}} priority · {{next_deadline.category}}<br>Due {{next_deadline.due_at|replace('T',' ')}}</div><div class="flex gap-2 mt-4"><form method="post" action="{{url_for('actions',action='deadline-status')}}"><input type="hidden" name="csrf_token" value="{{csrf_token}}"><input type="hidden" name="id" value="{{next_deadline.id}}"><input type="hidden" name="status" value="Completed"><button class="btn btn-primary">Mark completed</button></form><button class="btn border" onclick="editDeadline({{next_deadline|tojson}})">Edit</button></div>{% else %}<p class="mt-4 text-on-surface-variant">No upcoming open deadlines. Enjoy the breathing room!</p>{% endif %}</section><section class="card p-6 lg:col-span-7"><h2 class="font-headline text-lg font-bold">Urgency timeline</h2><p class="text-xs text-on-surface-variant mb-4">Deadlines plotted by time remaining</p><div class="grid grid-cols-2 md:grid-cols-4 gap-3">{% for key,label in [('overdue','Overdue'),('critical','≤ 24 Hours'),('upcoming','1–7 Days'),('safe','> 7 Days')] %}<div class="rounded-xl p-3 border {{'bg-danger-container/30 border-danger/40' if key=='overdue' else 'bg-background border-outline-variant'}}"><b class="text-xs">{{label}}</b>{% for d in groups[key][:4] %}<div class="bg-white border border-outline-variant rounded-lg p-2 mt-2 text-xs"><b class="line-clamp-2">{{d.title}}</b><span class="block text-on-surface-variant">{{d.due_at[5:16]|replace('T',' ')}}</span></div>{% endfor %}</div>{% endfor %}</div></section></div><section class="card p-6"><div class="flex flex-wrap items-center justify-between gap-3 mb-4"><h2 class="font-headline text-lg font-bold">All deadlines</h2><div class="flex flex-wrap gap-2"><select id="categoryFilter" class="field w-auto"><option value="">All categories</option>{% for x in ['Assignment','Exam','Project','Other'] %}<option>{{x}}</option>{% endfor %}</select><select id="priorityFilter" class="field w-auto"><option value="">All priorities</option>{% for x in ['High','Medium','Low'] %}<option>{{x}}</option>{% endfor %}</select><select id="statusFilter" class="field w-auto"><option value="">All statuses</option>{% for x in ['Pending','In Progress','Completed'] %}<option>{{x}}</option>{% endfor %}</select><button id="resetFilter" class="text-primary px-2">Reset</button></div></div><div class="space-y-3" id="deadlineList">{% for d in rows %}{% set urg=urgency(d) %}<article class="deadline-row rounded-xl border p-4 flex flex-wrap justify-between items-center gap-4 {{'bg-danger-container/30 border-danger/50' if urg=='overdue' else 'border-outline-variant'}}" data-urgency="{{urg}}" data-category="{{d.category}}" data-priority="{{d.priority}}" data-status="{{d.status}}" data-search="{{(d.title+' '+d.course_code+' '+d.description)|lower}}"><div><span class="text-xs {{'text-danger-strong' if urg=='overdue' else 'text-primary'}}">{{urg|title}} · {{d.category}} · {{d.priority}} priority</span><h3 class="font-semibold mt-1">{{d.title}}</h3><p class="text-sm text-on-surface-variant">{{d.course_code}} · Due {{d.due_at|replace('T',' ')}}{% if d.description %} · {{d.description}}{% endif %}</p></div><div class="flex gap-2 items-center"><form method="post" action="{{url_for('actions',action='deadline-status')}}"><input type="hidden" name="csrf_token" value="{{csrf_token}}"><input type="hidden" name="id" value="{{d.id}}"><select name="status" class="field w-auto" onchange="this.form.submit()">{% for x in ['Pending','In Progress','Completed'] %}<option {{'selected' if d.status==x}}>{{x}}</option>{% endfor %}</select></form><button class="w-11 h-11 border rounded-xl" aria-label="Edit deadline" onclick='editDeadline({{d|tojson}})'>✎</button><form method="post" action="{{url_for('actions',action='deadline-delete')}}" onsubmit="return confirm('Delete this deadline and its reminders?')"><input type="hidden" name="csrf_token" value="{{csrf_token}}"><input type="hidden" name="id" value="{{d.id}}"><button class="w-11 h-11 border rounded-xl text-danger-strong" aria-label="Delete deadline">⌫</button></form></div></article>{% else %}<div class="py-10 text-center text-on-surface-variant">No deadlines yet. Add one to start your Radar.</div>{% endfor %}</div><div id="emptyFiltered" hidden class="py-10 text-center text-on-surface-variant">No deadlines match these filters.</div></section>
-<dialog id="deadlineDialog"><form method="post" action="{{url_for('actions',action='deadline-save')}}" class="p-6 space-y-4"><input type="hidden" name="csrf_token" value="{{csrf_token}}"><input type="hidden" name="id"><header class="flex justify-between"><div><h2 class="font-headline text-xl font-bold">Add or edit deadline</h2><p class="text-sm text-on-surface-variant">Urgency is calculated automatically.</p></div><button type="button" onclick="deadlineDialog.close()" aria-label="Close">✕</button></header><label class="block text-sm">Title<input class="field mt-1" name="title" required></label><label class="block text-sm">Description<textarea class="field mt-1" rows="2" name="description"></textarea></label><div class="grid sm:grid-cols-2 gap-3"><label class="text-sm">Course code<input class="field mt-1" name="course_code"></label><label class="text-sm">Category<select class="field mt-1" name="category">{% for x in ['Assignment','Exam','Project','Other'] %}<option>{{x}}</option>{% endfor %}</select></label><label class="text-sm">Priority<select class="field mt-1" name="priority">{% for x in ['High','Medium','Low'] %}<option>{{x}}</option>{% endfor %}</select></label><label class="text-sm">Status<select class="field mt-1" name="status">{% for x in ['Pending','In Progress','Completed'] %}<option>{{x}}</option>{% endfor %}</select></label><label class="text-sm">Due date & time<input class="field mt-1" name="due_at" type="datetime-local" required></label><label class="text-sm">Reminder (optional)<input class="field mt-1" name="remind_at" type="datetime-local"></label></div><footer class="flex justify-end gap-2"><button type="button" class="btn border" onclick="deadlineDialog.close()">Cancel</button><button class="btn btn-primary">Save deadline</button></footer></form></dialog>{% endblock %}{% block scripts %}<script>const deadlineDialog=document.getElementById('deadlineDialog');function editDeadline(d){const f=deadlineDialog.querySelector('form');f.elements.id.value=d.id;f.elements.title.value=d.title;f.elements.description.value=d.description;f.elements.course_code.value=d.course_code;f.elements.category.value=d.category;f.elements.priority.value=d.priority;f.elements.status.value=d.status;f.elements.due_at.value=d.due_at.slice(0,16);deadlineDialog.showModal()}document.querySelectorAll('.urgency-card').forEach(b=>b.onclick=()=>{const v=b.dataset.urgencyFilter;b.classList.toggle('ring-2');document.querySelectorAll('.deadline-row').forEach(r=>r.hidden=(b.classList.contains('ring-2')&&r.dataset.urgency!==v)||!matches(r))});function matches(r){return(!document.getElementById('categoryFilter').value||r.dataset.category===categoryFilter.value)&&(!priorityFilter.value||r.dataset.priority===priorityFilter.value)&&(!statusFilter.value||r.dataset.status===statusFilter.value)}['categoryFilter','priorityFilter','statusFilter'].forEach(id=>document.getElementById(id).onchange=()=>{document.querySelectorAll('.urgency-card').forEach(b=>b.classList.remove('ring-2'));document.querySelectorAll('.deadline-row').forEach(r=>r.hidden=!matches(r))});resetFilter.onclick=()=>{categoryFilter.value=priorityFilter.value=statusFilter.value='';document.querySelectorAll('.urgency-card').forEach(b=>b.classList.remove('ring-2'));document.querySelectorAll('.deadline-row').forEach(r=>r.hidden=false)};let initialFilter={{filter_value|tojson}};let initialStatus={{status_filter|tojson}};if(['Pending','In Progress','Completed'].includes(initialStatus)){statusFilter.value=initialStatus;document.querySelectorAll('.deadline-row').forEach(r=>r.hidden=!matches(r))}if(['overdue','critical','upcoming','safe'].includes(initialFilter)){document.querySelector(`[data-urgency-filter="${initialFilter}"]`)?.click()}else if(initialFilter==='completed'||initialFilter==='pending'){statusFilter.value=initialFilter==='completed'?'Completed':'Pending';document.querySelectorAll('.deadline-row').forEach(r=>r.hidden=!matches(r))}if(new URLSearchParams(location.search).get('action')==='add')deadlineDialog.showModal();</script>{% endblock %}
+{% extends 'base.html' %}
+{% block title %}Deadline Radar — LifeSync{% endblock %}
+{% block content %}
+<header class="flex flex-wrap justify-between items-end gap-4">
+  <div><p class="uppercase tracking-widest text-xs font-semibold text-on-surface-variant">A five-second urgency scan</p><h1 class="font-headline text-4xl sm:text-5xl mt-1">Deadline Radar</h1></div>
+  <button class="btn btn-primary" type="button" id="openDeadlineDialog"><i data-lucide="plus" class="inline w-4 h-4 mr-1"></i>Add deadline</button>
+</header>
+
+<section class="grid grid-cols-2 lg:grid-cols-4 gap-3" aria-label="Deadline urgency counts">
+  {% for key,label,value in [('overdue','Overdue',stats.overdue),('critical','Critical (under 24h)',stats.critical),('upcoming','Upcoming (within 7 days)',stats.upcoming),('safe','Safe (later)',stats.safe)] %}
+  <button type="button" data-urgency="{{key}}" class="urgency-card card text-left p-4 hover:border-primary">
+    <span class="text-sm">{{label}}</span><b class="block font-headline text-3xl mt-1">{{value}}</b><span class="text-xs text-primary">Filter deadlines →</span>
+  </button>
+  {% endfor %}
+</section>
+
+<section class="card bg-primary text-white p-6 sm:p-8 flex flex-wrap items-center justify-between gap-5">
+  {% if next_deadline %}
+  <div class="flex items-start gap-4"><span class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center text-xl" aria-hidden="true">!</span>
+    <div><p class="text-xs uppercase tracking-widest text-white/75">Do this next · most urgent</p><h2 class="font-headline text-3xl mt-1">{{next_deadline.title}}</h2><p class="text-sm text-white/80">{{next_deadline.due_at|replace('T',' ')}} · {{next_deadline.category}} · {{next_deadline.priority}} priority</p></div>
+  </div>
+  <div class="flex gap-2">
+    <form method="post" action="{{url_for('actions',action='deadline-status')}}"><input type="hidden" name="csrf_token" value="{{csrf_token}}"><input type="hidden" name="id" value="{{next_deadline.id}}"><input type="hidden" name="status" value="Completed"><button class="btn bg-white text-primary border-white">Mark completed</button></form>
+    <button class="btn bg-white/10 text-white border-white/30" type="button" onclick='editDeadline({{next_deadline|tojson}})'>Edit</button>
+  </div>
+  {% else %}<div><p class="text-xs uppercase tracking-widest text-white/75">Do this next</p><h2 class="font-headline text-3xl mt-1">You’re all clear.</h2><p class="text-sm text-white/80">No open deadlines are waiting. Enjoy the breathing room.</p></div>{% endif %}
+</section>
+
+<section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3" aria-label="Urgency timeline">
+  {% for key,label in [('overdue','Overdue'),('critical','Within 24 hours'),('upcoming','1–7 days'),('safe','More than 7 days')] %}
+  <article class="card p-4">
+    <div class="flex justify-between items-center"><h2 class="font-semibold">{{label}}</h2><span class="text-xs text-on-surface-variant">{{groups[key]|length}}</span></div>
+    <div class="space-y-2 mt-3">
+      {% for d in groups[key] %}<button type="button" class="timeline-deadline w-full text-left rounded-xl border border-outline-variant bg-background p-3" onclick='editDeadline({{d|tojson}})'><b class="block text-sm">{{d.title}}</b><span class="text-xs text-on-surface-variant">{{d.course_code or d.category}} · {{d.due_at|replace('T',' ')}}</span></button>
+      {% else %}<p class="text-sm text-on-surface-variant py-3">Nothing in this window.</p>{% endfor %}
+    </div>
+  </article>
+  {% endfor %}
+</section>
+
+<section class="card p-6">
+  <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+    <div><h2 class="font-headline text-2xl">All deadlines</h2><p class="text-sm text-on-surface-variant">Overdue items stay at the top.</p></div>
+    <div class="flex flex-wrap gap-2">
+      <label class="sr-only" for="categoryFilter">Filter by category</label><select id="categoryFilter" class="field w-auto"><option value="">All categories</option>{% for category in ['Assignment','Exam','Project','Other'] %}<option>{{category}}</option>{% endfor %}</select>
+      <label class="sr-only" for="priorityFilter">Filter by priority</label><select id="priorityFilter" class="field w-auto"><option value="">All priorities</option>{% for priority in ['High','Medium','Low'] %}<option>{{priority}}</option>{% endfor %}</select>
+      <label class="sr-only" for="statusFilter">Filter by status</label><select id="statusFilter" class="field w-auto"><option value="">All statuses</option>{% for status in ['Pending','In Progress','Completed'] %}<option>{{status}}</option>{% endfor %}</select>
+      <button id="resetFilter" type="button" class="btn">Reset</button>
+    </div>
+  </div>
+  <div class="space-y-3" id="deadlineList">
+    {% for d in rows %}{% set urg=urgency(d) %}
+    <article class="deadline-row rounded-xl border p-4 flex flex-wrap justify-between items-center gap-4 {{'bg-danger-container/30 border-danger/50' if urg=='overdue' else 'border-outline-variant bg-background'}}" data-urgency="{{urg}}" data-category="{{d.category}}" data-priority="{{d.priority}}" data-status="{{d.status}}" data-search="{{(d.title+' '+d.course_code+' '+d.description)|lower}}">
+      <div><span class="text-xs {{'text-danger-strong' if urg=='overdue' else 'text-primary'}}">{{urg|title}} · {{d.category}} · {{d.priority}} priority</span><h3 class="font-semibold mt-1">{{d.title}}</h3><p class="text-sm text-on-surface-variant">{{d.course_code}} · Due {{d.due_at|replace('T',' ')}}{% if d.description %} · {{d.description}}{% endif %}</p></div>
+      <div class="flex gap-2 items-center">
+        <form method="post" action="{{url_for('actions',action='deadline-status')}}"><input type="hidden" name="csrf_token" value="{{csrf_token}}"><input type="hidden" name="id" value="{{d.id}}"><label class="sr-only" for="status-{{d.id}}">Status for {{d.title}}</label><select id="status-{{d.id}}" name="status" class="field w-auto" onchange="this.form.submit()">{% for status in ['Pending','In Progress','Completed'] %}<option {{'selected' if d.status==status}}>{{status}}</option>{% endfor %}</select></form>
+        <button class="w-11 h-11 border border-outline-variant rounded-xl" type="button" aria-label="Edit {{d.title}}" onclick='editDeadline({{d|tojson}})'><i data-lucide="pencil" class="w-4 h-4 mx-auto"></i></button>
+        <form method="post" action="{{url_for('actions',action='deadline-delete')}}" onsubmit="return confirm('Delete this deadline and its reminders?')"><input type="hidden" name="csrf_token" value="{{csrf_token}}"><input type="hidden" name="id" value="{{d.id}}"><button class="w-11 h-11 border border-outline-variant rounded-xl text-danger-strong" aria-label="Delete {{d.title}}"><i data-lucide="trash-2" class="w-4 h-4 mx-auto"></i></button></form>
+      </div>
+    </article>
+    {% else %}<p class="py-10 text-center text-on-surface-variant">No deadlines yet. Add one to start your Radar.</p>{% endfor %}
+  </div>
+  <div id="emptyFiltered" hidden class="py-10 text-center text-on-surface-variant">No deadlines match these filters.</div>
+</section>
+
+<dialog id="deadlineDialog" aria-labelledby="deadlineDialogTitle">
+  <form method="post" action="{{url_for('actions',action='deadline-save')}}" class="p-6 space-y-4">
+    <input type="hidden" name="csrf_token" value="{{csrf_token}}"><input type="hidden" name="id">
+    <header class="flex justify-between items-start gap-3"><div><h2 id="deadlineDialogTitle" class="font-headline text-2xl">Add or edit deadline</h2><p class="text-sm text-on-surface-variant">Urgency is calculated automatically.</p></div><button type="button" class="w-10 h-10" id="closeDeadlineDialog" aria-label="Close dialog">✕</button></header>
+    <label class="block text-sm">Title<input class="field mt-1" name="title" maxlength="200" required></label>
+    <label class="block text-sm">Description<textarea class="field mt-1" rows="2" name="description" maxlength="1000"></textarea></label>
+    <div class="grid sm:grid-cols-2 gap-3">
+      <label class="text-sm">Course code<input class="field mt-1" name="course_code" maxlength="40"></label>
+      <label class="text-sm">Category<select class="field mt-1" name="category">{% for category in ['Assignment','Exam','Project','Other'] %}<option>{{category}}</option>{% endfor %}</select></label>
+      <label class="text-sm">Priority<select class="field mt-1" name="priority">{% for priority in ['High','Medium','Low'] %}<option>{{priority}}</option>{% endfor %}</select></label>
+      <label class="text-sm">Status<select class="field mt-1" name="status">{% for status in ['Pending','In Progress','Completed'] %}<option>{{status}}</option>{% endfor %}</select></label>
+      <label class="text-sm">Due date & time<input class="field mt-1" name="due_at" type="datetime-local" required></label>
+      <label class="text-sm">Reminder (optional)<input class="field mt-1" name="remind_at" type="datetime-local"><span class="block text-xs text-on-surface-variant mt-1">Leave blank to use your default reminder time.</span></label>
+    </div>
+    <footer class="flex justify-end gap-2"><button type="button" class="btn" id="cancelDeadlineDialog">Cancel</button><button class="btn btn-primary">Save deadline</button></footer>
+  </form>
+</dialog>
+{% endblock %}
+{% block scripts %}
+<script>
+  const deadlineDialog = document.getElementById('deadlineDialog');
+  const deadlineForm = deadlineDialog.querySelector('form');
+  const categoryFilter = document.getElementById('categoryFilter');
+  const priorityFilter = document.getElementById('priorityFilter');
+  const statusFilter = document.getElementById('statusFilter');
+  const urgencyCards = [...document.querySelectorAll('.urgency-card')];
+  const deadlineRows = [...document.querySelectorAll('.deadline-row')];
+  const emptyFiltered = document.getElementById('emptyFiltered');
+  let activeUrgency = '';
+
+  function editDeadline(deadline) {
+    const form = deadlineForm.elements;
+    form.id.value = deadline.id || '';
+    form.title.value = deadline.title || '';
+    form.description.value = deadline.description || '';
+    form.course_code.value = deadline.course_code || '';
+    form.category.value = deadline.category || 'Assignment';
+    form.priority.value = deadline.priority || 'Medium';
+    form.status.value = deadline.status || 'Pending';
+    form.due_at.value = deadline.due_at ? deadline.due_at.slice(0, 16) : '';
+    form.remind_at.value = deadline.remind_at ? deadline.remind_at.slice(0, 16) : '';
+    deadlineDialog.showModal();
+  }
+  window.editDeadline = editDeadline;
+  document.getElementById('openDeadlineDialog').addEventListener('click', () => {
+    deadlineForm.reset();
+    deadlineForm.elements.id.value = '';
+    deadlineDialog.showModal();
+  });
+  document.getElementById('closeDeadlineDialog').addEventListener('click', () => deadlineDialog.close());
+  document.getElementById('cancelDeadlineDialog').addEventListener('click', () => deadlineDialog.close());
+
+  function applyFilters() {
+    let visible = 0;
+    deadlineRows.forEach(row => {
+      const matches = (!activeUrgency || row.dataset.urgency === activeUrgency)
+        && (!categoryFilter.value || row.dataset.category === categoryFilter.value)
+        && (!priorityFilter.value || row.dataset.priority === priorityFilter.value)
+        && (!statusFilter.value || row.dataset.status === statusFilter.value);
+      row.hidden = !matches;
+      if (matches) visible += 1;
+    });
+    emptyFiltered.hidden = deadlineRows.length === 0 || visible > 0;
+  }
+  urgencyCards.forEach(card => card.addEventListener('click', () => {
+    activeUrgency = activeUrgency === card.dataset.urgency ? '' : card.dataset.urgency;
+    urgencyCards.forEach(other => other.classList.toggle('ring-2', other.dataset.urgency === activeUrgency));
+    applyFilters();
+  }));
+  [categoryFilter, priorityFilter, statusFilter].forEach(filter => filter.addEventListener('change', applyFilters));
+  document.getElementById('resetFilter').addEventListener('click', () => {
+    activeUrgency = '';
+    categoryFilter.value = priorityFilter.value = statusFilter.value = '';
+    urgencyCards.forEach(card => card.classList.remove('ring-2'));
+    applyFilters();
+  });
+
+  const params = new URLSearchParams(location.search);
+  const initialStatus = params.get('status');
+  const initialFilter = params.get('filter');
+  if (['Pending', 'In Progress', 'Completed'].includes(initialStatus)) statusFilter.value = initialStatus;
+  if (['overdue', 'critical', 'upcoming', 'safe'].includes(initialFilter)) {
+    activeUrgency = initialFilter;
+    urgencyCards.forEach(card => card.classList.toggle('ring-2', card.dataset.urgency === activeUrgency));
+  } else if (initialFilter === 'completed' || initialFilter === 'pending') {
+    statusFilter.value = initialFilter === 'completed' ? 'Completed' : 'Pending';
+  }
+  applyFilters();
+  if (params.get('action') === 'add') document.getElementById('openDeadlineDialog').click();
+</script>
+{% endblock %}
