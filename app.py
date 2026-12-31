@@ -3,6 +3,7 @@ import os
 import re
 import secrets
 import sqlite3
+import tempfile
 from collections import defaultdict
 from datetime import date, datetime, timedelta, timezone
 from functools import wraps
@@ -31,11 +32,31 @@ from werkzeug.exceptions import HTTPException
 from werkzeug.security import check_password_hash, generate_password_hash
 
 BASE_DIR = Path(__file__).resolve().parent
-DB_PATH = Path(os.environ.get("LIFESYNC_DB", BASE_DIR / "lifesync.db"))
+IS_VERCEL = os.environ.get("VERCEL", "").lower() in ("1", "true")
 IS_PROD = (
     os.environ.get("LIFESYNC_ENV", "").lower() == "production"
     or os.environ.get("FLASK_ENV", "").lower() == "production"
 )
+
+
+def _resolve_db_path():
+    raw = os.environ.get("LIFESYNC_DB", "").strip()
+    temp_dir = Path(tempfile.gettempdir())
+    if IS_VERCEL and (not raw or not raw.startswith("/tmp")):
+        fallback = temp_dir / "lifesync.db"
+        fallback.parent.mkdir(parents=True, exist_ok=True)
+        return fallback
+    candidate = Path(raw) if raw else (BASE_DIR / "lifesync.db")
+    try:
+        candidate.parent.mkdir(parents=True, exist_ok=True)
+        return candidate
+    except OSError:
+        fallback = temp_dir / "lifesync.db"
+        fallback.parent.mkdir(parents=True, exist_ok=True)
+        return fallback
+
+
+DB_PATH = _resolve_db_path()
 
 # Configure India Standard Time (Asia/Kolkata) with safe fixed-offset fallback
 # when system tzdata is unavailable (e.g., fresh Windows Python installs).
@@ -249,7 +270,10 @@ def init_db():
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(DB_PATH, timeout=10.0)
     try:
-        conn.execute("PRAGMA journal_mode=WAL")
+        try:
+            conn.execute("PRAGMA journal_mode=WAL")
+        except sqlite3.OperationalError:
+            pass
         conn.execute("PRAGMA synchronous=NORMAL")
         conn.execute("PRAGMA busy_timeout=5000")
         conn.executescript(SCHEMA)
@@ -262,6 +286,14 @@ def init_db():
         conn.commit()
     finally:
         conn.close()
+
+
+if IS_VERCEL:
+    logger.warning(
+        "Running on Vercel with SQLite at %s (EPHEMERAL storage — data resets on cold starts/redeploys). "
+        "For persistent data, host on Render/Railway with a persistent disk or switch to PostgreSQL.",
+        DB_PATH,
+    )
 
 
 def _client_ip():
